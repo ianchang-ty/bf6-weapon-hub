@@ -18,3 +18,7 @@ __pycache__/
 
 # Keep dist/BF6WeaponHub.exe local (CI builds clean artifacts for GitHub Releases)
 dist/
+
+# Raw third-party data snapshots stay local (re-download with: python -m lab fetch bf6)
+data/raw/bf6/
+

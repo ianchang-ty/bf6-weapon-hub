@@ -43,10 +43,21 @@ namespace BF6WeaponHub
                 return 1;
             }
 
-            // Spot-check Z84M (pkm) and M433 (hk433) in-memory calculation
+            if (!bundle.ContainsKey("yield_meta") || !bundle.ContainsKey("yield_insights"))
+            {
+                Console.Error.WriteLine("FAIL: Embedded bundle missing swap-yield metadata/insights.");
+                return 4;
+            }
+
+            // Spot-check Z84M (pkm) and M433 (hk433) in-memory calculation + yield payload
             foreach (object wObj in weapons)
             {
                 Dictionary<string, object> w = DataHelper.AsDict(wObj);
+                if (!w.ContainsKey("yield") || DataHelper.AsDict(w["yield"]) == null)
+                {
+                    Console.Error.WriteLine("FAIL: Weapon missing swap-yield record: " + DataHelper.Str(w, "key", ""));
+                    return 5;
+                }
                 string key = DataHelper.Str(w, "key", "");
                 Dictionary<string, object> raw = DataHelper.AsDict(gs[key]);
                 IList defBuild = DataHelper.AsList(raw["default_build"]);
@@ -65,7 +76,7 @@ namespace BF6WeaponHub
                 }
             }
 
-            Console.WriteLine("SELF-TEST OK: 69 weapons verified in memory (zero disk writes, zero network).");
+            Console.WriteLine("SELF-TEST OK: 69 weapons + swap-yield data verified in memory (zero disk writes, zero network).");
             return 0;
         }
 

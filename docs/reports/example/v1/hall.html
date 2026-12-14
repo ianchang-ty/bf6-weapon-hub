@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>示例游戏（5 配件制，表格适配器） · 配件交换收益率大厅</title>
+<style>
+:root{
+  --bg:#f5f6f8;--panel:#ffffff;--panel-2:#f0f2f5;--line:#e2e5ea;--text:#1d2330;--muted:#5d6676;
+  --accent:#2563eb;--accent-soft:#e3ecff;--good:#15803d;--good-soft:#dcf5e5;--warn:#b45309;--warn-soft:#fdf0d9;
+  --bad:#b91c1c;--bad-soft:#fde4e4;--chart-stock:#9aa3b2;--chart-ref:#c08a2d;--shadow:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.06);
+  --radius:14px;--font:"PingFang SC","Microsoft YaHei","Noto Sans SC","Segoe UI",system-ui,sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#0f1218;--panel:#171b23;--panel-2:#1e2430;--line:#2a313f;--text:#e7eaf0;--muted:#9aa3b2;
+  --accent:#6ea0ff;--accent-soft:#1d2b4a;--good:#4ade80;--good-soft:#14301f;--warn:#fbbf24;--warn-soft:#3a2c0d;
+  --bad:#f87171;--bad-soft:#3b1717;--chart-stock:#6b7486;--chart-ref:#d6a54a;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1218;--panel:#171b23;--panel-2:#1e2430;--line:#2a313f;--text:#e7eaf0;--muted:#9aa3b2;
+    --accent:#6ea0ff;--accent-soft:#1d2b4a;--good:#4ade80;--good-soft:#14301f;--warn:#fbbf24;--warn-soft:#3a2c0d;
+    --bad:#f87171;--bad-soft:#3b1717;--chart-stock:#6b7486;--chart-ref:#d6a54a;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{font-size:15px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+header.top{padding:20px clamp(14px,3vw,32px) 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+header.top h1{margin:0;font-size:clamp(1.25rem,2.2vw,1.6rem);letter-spacing:.01em}
+header.top .sub{color:var(--muted);font-size:.9rem;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;background:var(--panel-2);
+  color:var(--muted);font-size:.8rem;border:1px solid var(--line);white-space:nowrap}
+.chip.accent{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;
+  padding:6px 12px;font:inherit;font-size:.88rem;cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .1s}
+.btn:hover{border-color:var(--accent)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible,select:focus-visible,.item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.toolbar{position:sticky;top:0;z-index:5;backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line);
+  padding:10px clamp(14px,3vw,32px);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.85rem;padding:5px 11px;border-radius:9px;cursor:pointer;transition:all .15s}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--text);font-weight:600;box-shadow:var(--shadow)}
+.toolbar input,.toolbar select{font:inherit;font-size:.88rem;color:var(--text);background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:6px 10px;min-width:0}
+.toolbar input{flex:1 1 180px;max-width:260px}
+.toolbar .grow{flex:1}
+main{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:18px;padding:16px clamp(14px,3vw,32px) 40px;align-items:start}
+@media (max-width:860px){
+  main{grid-template-columns:minmax(0,1fr)}
+  .list{position:static!important;max-height:46vh!important;border:1px solid var(--line);border-radius:var(--radius);padding:8px;background:var(--panel-2)}
+  .toolbar{position:static}
+  .toolbar input{max-width:none}
+  .card{padding:14px}
+}
+.grp{position:sticky;top:0;z-index:1;margin:8px 0 2px;padding:4px 4px;font-size:.78rem;font-weight:700;color:var(--muted);
+  letter-spacing:.06em;background:var(--bg);display:flex;justify-content:space-between}
+@media (max-width:860px){.grp{background:var(--panel-2)}}
+.list{position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto;padding-right:4px;display:flex;flex-direction:column;gap:6px;
+  scrollbar-width:thin}
+.item{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:10px 12px;border-radius:12px;background:var(--panel);
+  border:1px solid var(--line);cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.item:hover{border-color:var(--accent);transform:translateX(2px)}
+.item[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.item .name{font-weight:700}
+.item .meta{grid-column:1/-1;display:flex;gap:8px;align-items:center;color:var(--muted);font-size:.8rem}
+.item .score{font-weight:700;text-align:right}
+.bar{grid-column:1/-1;height:5px;border-radius:99px;background:var(--panel-2);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--good)))}
+.empty{color:var(--muted);padding:20px;text-align:center}
+.detail{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;min-width:0;
+  animation:rise .25s ease}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.card h2{margin:0 0 4px;font-size:1.35rem}
+.card h3{margin:0 0 10px;font-size:1rem;display:flex;align-items:center;gap:8px}
+.card h3 small{color:var(--muted);font-weight:400;font-size:.8rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+.kpi{background:var(--panel-2);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:1.25rem}
+.kpi span{color:var(--muted);font-size:.8rem}
+.kpi.good b{color:var(--good)}
+.chart{width:100%;height:auto;display:block}
+.chart .grid line{stroke:var(--line);stroke-width:1}
+.chart text{fill:var(--muted);font-size:11px;font-family:var(--font)}
+.chart .w{fill:var(--accent);opacity:.12}
+.chart .stock{stroke:var(--chart-stock);stroke-width:2;fill:none;stroke-dasharray:6 5}
+.chart .ref{stroke:var(--chart-ref);stroke-width:1.6;fill:none;stroke-dasharray:2 4}
+.chart .best{stroke:var(--accent);stroke-width:2.6;fill:none}
+.chart .dot{fill:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted);font-size:.8rem;margin-top:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:.9rem}
+.tbl th{position:sticky;top:0;text-align:left;font-weight:600;color:var(--muted);font-size:.78rem;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr{transition:background .12s}
+.tbl tbody tr:hover{background:var(--panel-2)}
+.tbl td.r,.tbl th.r{text-align:right}
+.tbl tr.on td{background:var(--accent-soft)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.75rem;font-weight:600;white-space:nowrap}
+.tag.good{background:var(--good-soft);color:var(--good)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.tag.muted{background:var(--panel-2);color:var(--muted)}
+.tag.accent{background:var(--accent-soft);color:var(--accent)}
+.best-cell{font-weight:700;color:var(--good)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:flex;flex-direction:column;gap:8px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--panel-2)}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.8rem}
+.steps .what b{font-weight:700}
+.steps .what small{display:block;color:var(--muted);font-size:.78rem}
+.steps .gain{text-align:right;font-weight:700;color:var(--good);white-space:nowrap}
+.steps .gain small{display:block;color:var(--muted);font-weight:400;font-size:.75rem}
+.prog{height:6px;border-radius:99px;background:var(--line);overflow:hidden;grid-column:2/-1}
+.prog>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.mini{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.88rem}
+.mini li{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:10px;background:var(--panel-2)}
+.mini li span:last-child{white-space:nowrap;font-weight:600}
+.note{color:var(--muted);font-size:.85rem}
+details.help{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px}
+details.help summary{cursor:pointer;font-weight:600}
+details.help li{margin:4px 0}
+footer{color:var(--muted);font-size:.8rem;text-align:center;padding:0 16px 28px}
+/* ---------- navigation ---------- */
+.tabs{display:inline-flex;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.tabs a{color:var(--muted);text-decoration:none;font-size:.88rem;padding:6px 14px;border-radius:9px;transition:all .15s}
+.tabs a[aria-current="page"]{background:var(--panel);color:var(--text);font-weight:700;box-shadow:var(--shadow)}
+.top-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+[hidden]{display:none!important}
+/* ---------- guide page ---------- */
+.intro{max-width:1180px;margin:0 auto;padding:8px clamp(14px,3vw,32px) 40px;display:flex;flex-direction:column;gap:18px}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:center;padding:28px;border-radius:22px;
+  background:radial-gradient(1200px 400px at -10% -40%,var(--accent-soft),transparent 60%),
+             radial-gradient(800px 300px at 120% 140%,var(--good-soft),transparent 60%),var(--panel);
+  border:1px solid var(--line);box-shadow:var(--shadow);animation:rise .35s ease}
+@media (max-width:860px){.hero{grid-template-columns:1fr;padding:20px}}
+.eyebrow{margin:0;color:var(--accent);font-weight:700;font-size:.8rem;letter-spacing:.08em}
+.hero h1{margin:6px 0 10px;font-size:clamp(1.6rem,3.4vw,2.4rem);line-height:1.2;letter-spacing:.01em}
+.lead{margin:0;color:var(--muted);font-size:1.02rem;max-width:56ch}
+.lead b{color:var(--text)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;padding:9px 18px;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 35%,transparent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.skip{color:var(--muted);font-size:.85rem;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.flow{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:f}
+.flow li{counter-increment:f;position:relative;padding:12px 14px 12px 52px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.flow li::before{content:counter(f);position:absolute;left:14px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;
+  display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:800}
+.flow li b{display:block}
+.flow li span{color:var(--muted);font-size:.86rem}
+.sec{margin:14px 0 0;font-size:1.3rem;display:flex;align-items:center;gap:10px}
+.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.intro .card h3{font-size:1.05rem}
+.intro .card p{margin:.2em 0 .8em}
+.alloc{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.alloc-row{display:grid;grid-template-columns:120px 1fr 190px;gap:12px;align-items:center}
+@media (max-width:700px){.alloc-row{grid-template-columns:1fr}.alloc-top{text-align:left!important}}
+.alloc-name{font-weight:700}
+.alloc-name small,.alloc-top small{display:block;color:var(--muted);font-weight:400;font-size:.75rem}
+.alloc-bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--panel-2)}
+.alloc-bar i{display:block;height:100%;transition:filter .15s}
+.alloc-bar i:hover{filter:brightness(1.15)}
+.alloc-top{font-size:.82rem;text-align:right;color:var(--muted)}
+.alloc-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted);margin-bottom:6px}
+.alloc-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.rules{margin:.4em 0 0;padding-left:1.2em}
+.rules li{margin:.35em 0}
+.grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.stack{display:flex;flex-direction:column;gap:10px}
+.callout{padding:12px 14px;border-radius:12px;background:var(--panel-2);border-left:4px solid var(--accent);font-size:.92rem}
+.callout.good{border-left-color:var(--good);background:var(--good-soft)}
+.callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+.mini-card{padding:14px;border-radius:14px;background:var(--panel-2);border:1px solid var(--line)}
+.mini-card b{display:block;margin-bottom:4px}
+.mini-card p{margin:0;color:var(--muted);font-size:.9rem}
+.mini-card.good{border-top:3px solid var(--good)}
+.mini-card.warn{border-top:3px solid var(--warn)}
+.mini-card.bad{border-top:3px solid var(--bad)}
+.howto{margin:0;padding-left:1.3em}
+.howto li{margin:.45em 0}
+.terrain td small{display:block;margin-top:2px}
+.terrain td.muted{color:var(--muted)}
+.lnk{color:var(--accent);text-decoration:none}
+.lnk:hover{text-decoration:underline}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:6px}
+.fact{padding:10px 12px;border-radius:12px;background:var(--panel-2);display:flex;flex-direction:column}
+.fact span{color:var(--muted);font-size:.78rem}
+.fact b{font-size:1.15rem}
+.fact em{font-style:normal;font-size:.8rem;font-weight:700;color:var(--muted)}
+.fact.warn em{color:var(--warn)}.fact.bad em{color:var(--bad)}.fact.good em{color:var(--good)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.85em;background:var(--panel-2);padding:1px 6px;border-radius:6px}
+.roles{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>示例游戏（5 配件制，表格适配器） · 配件交换收益率大厅</h1>
+    <div class="sub">数据 example（构建 v1）· 压枪补偿 60% · 目标半径 0.25 m · eTTK 越低越快</div>
+  </div>
+  <div class="top-actions">
+    <nav class="tabs" aria-label="页面">
+      <a href="#intro" data-go="intro" id="tabIntro">配枪逻辑与策略</a>
+      <a href="#hall" data-go="hall" id="tabHall">配装大厅</a>
+    </nav>
+    <button class="btn" id="theme" type="button" aria-label="切换深浅色">◐ 深浅色</button>
+  </div>
+</header>
+<div id="introView">
+<section class="intro" id="intro" aria-label="配枪逻辑与使用指南">
+  <div class="hero">
+    <div>
+      <p class="eyebrow">示例游戏（5 配件制，表格适配器） · 数据 example</p>
+      <h1>先懂逻辑，再抄配装</h1>
+      <p class="lead">这里的每一条配装都按同一个标准算出来：<b>在这把枪最擅长的距离上，击杀一个人能快多少毫秒</b>。先花两分钟看完配枪逻辑和使用策略，再进大厅按枪查询。</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#hall" data-go="hall">进入配装大厅 →</a>
+        <a class="btn" href="#logic">配枪逻辑</a><a class="btn" href="#tactics">使用方法与策略</a>
+        <label class="skip"><input type="checkbox" id="skipIntro"> 下次直接进入大厅</label>
+      </div>
+    </div>
+    <ol class="flow">
+      <li><b>素体定距离</b><span>伤害衰减和后坐的底子决定一把枪适合打多远，大部分配件改变不了这一点</span></li>
+      <li><b>按距离算毫秒</b><span>开镜、弹道、脱靶、换弹都折算成击杀时间，只在优势距离上加权</span></li>
+      <li><b>预算里求最优</b><span>满预算求最快组合；没满级时，按“每点快多少毫秒”排出升级顺序</span></li>
+    </ol>
+  </div>
+
+  <h2 class="sec" id="logic">一、配枪逻辑</h2>
+
+  <div class="card">
+    <h3>1. 点数怎么分配 <span class="tag accent">数据</span></h3>
+    <p>下面是各枪种满配方案的平均点数分布。灰色是预留给瞄具的点数（瞄具按个人习惯选，不参与计算）。</p>
+    <div class="alloc"><div class="alloc-row"><div class="alloc-name">突击步枪<small>1 把 · 预算 5</small></div><div class="alloc-bar"><i style="width:20.00%;background:#7c3aed" title="枪口 1 点"></i><i style="width:20.00%;background:#d97706" title="枪管 1 点"></i><i style="width:20.00%;background:#2563eb" title="下挂 1 点"></i><i style="width:20.00%;background:#64748b" title="激光 1 点"></i><i style="width:20.00%;background:#64748b" title="枪托 1 点"></i></div><div class="alloc-top num">枪口 1、枪管 1、下挂 1</div></div><div class="alloc-row"><div class="alloc-name">冲锋枪<small>1 把 · 预算 5</small></div><div class="alloc-bar"><i style="width:20.00%;background:#7c3aed" title="枪口 1 点"></i><i style="width:20.00%;background:#2563eb" title="下挂 1 点"></i><i style="width:20.00%;background:#64748b" title="激光 1 点"></i><i style="width:20.00%;background:#64748b" title="枪托 1 点"></i><i style="width:20.00%;background:#0891b2" title="弹药 1 点"></i></div><div class="alloc-top num">枪口 1、下挂 1、激光 1</div></div></div><div class="alloc-legend"><span><i style="background:#2563eb"></i>下挂</span><span><i style="background:#16a34a"></i>弹匣</span><span><i style="background:#d97706"></i>枪管</span><span><i style="background:#7c3aed"></i>枪口</span><span><i style="background:#0891b2"></i>弹药</span><span><i style="background:#db2777"></i>上导轨</span><span><i style="background:#e11d48"></i>右导轨</span><span><i style="background:#9333ea"></i>左导轨</span><span><i style="background:#65a30d"></i>人体工学</span><span><i style="background:#0d9488"></i>副瞄具</span><span><i style="background:#94a3b8"></i>瞄具（预留）</span></div>
+    <ul class="rules">
+      <li><b>下挂是第一大头</b>：全自动武器平均会在下挂上花 1–1 点。握把直接决定后坐和开镜手感，是中距离击杀快慢的关键。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>2. 哪些配件交换收益最好 <span class="tag accent">数据</span></h3>
+    <div class="grid2">
+      <div class="scroll"><table class="tbl"><thead><tr><th>槽位</th><th>配件类型</th><th class="r">平均 ms/点</th><th class="r">覆盖枪数</th></tr></thead><tbody></tbody></table>
+      <p class="note">统计全部全自动武器“从原厂只换这一件”的结果，只计入能变快、且要额外花点数的配件。</p></div>
+      <div class="stack">
+        <div class="callout good"><b>先拿免费的</b>：2 把全自动武器里，有 0 把（0%）不加点就能变快。最常见的是：—。</div>
+        <div class="callout bad"><b>常见的坑</b>：—。这些配件会拖慢开镜、降低初速或增加后坐。消音器只在需要隐藏开火标记时才值得考虑。</div>
+        <div class="callout"><b>边际递减</b>：只做免费替换就能拿到全部提升的 <b>0%</b>；多花的点数用掉 1/4 时达到 <b>40%</b>，用掉一半时 <b>59%</b>，用掉 3/4 时 <b>76%</b>。 也就是说，前一半点数最值钱，没满级时不用急着凑满。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>3. 你可能还没考虑到的 <span class="tag warn">潜在需求</span></h3>
+    <div class="grid3">
+      <div class="mini-card"><b>弹匣看打法</b><p>0 把全自动武器里，0 把的满配选了比原厂更大的弹匣；但在 0–15 m，0 把都是最小的弹匣最快。打近战图、喜欢快速转点，就在大厅的“弹匣取舍”表里选小弹匣。</p></div>
+      <div class="mini-card"><b>压枪水平会改变答案</b><p>满配里只有 80% 的非原厂配件标“稳”（压枪弱、中、强都会选）。压枪弱优先选“稳”的握把；压枪强可以把点数换成机动类配件。</p></div>
+      <div class="mini-card"><b>按地图切换配装</b><p>每把枪都提供“近战机动 / 中距控枪 / 远距架点”三套配装。大地图选中距或远距方案，城镇和室内图选近战方案，不要一套配装打所有图。</p></div>
+      <div class="mini-card"><b>瞄具单独选</b><p>经验上，35 m 以内用 1–2 倍镜，60 m 以上用 3 倍以上。倍率越高晃动越大，远距离会更明显。</p></div>
+      <div class="mini-card"><b>版本更新先看差异</b><p>每次更新后先看版本差异报告，里面会列出哪些枪变强、哪些变弱。被削的枪，换枪往往比换配件更有效。</p></div>
+      <div class="mini-card"><b>模型的边界</b><p>只算上胸、不算爆头和穿透；测距仪、防眩光这类定性配件不计分。结果适合用来比较相对强弱，不是逐毫秒的实测值。</p></div>
+    </div>
+  </div>
+
+  <h2 class="sec" id="tactics">二、理想使用方法与策略</h2>
+
+  <div class="card">
+    <h3>1. 这个大厅怎么用</h3>
+    <ol class="howto">
+      <li><b>选枪种</b>，先看列表里的排名和每把枪的优势距离。距离要和你常玩的地图、打法对得上。</li>
+      <li><b>看 eTTK 曲线</b>：阴影最高的位置就是这把枪该交火的距离，曲线明显高于同类中位数的距离要尽量避开。</li>
+      <li><b>抄毕业配装</b>：满级直接照抄；没满级就按“升级顺序”一步步来，先做免费替换。</li>
+      <li><b>按打法微调</b>：用“近战机动 / 中距控枪 / 远距架点”切换配装，再看“弹匣取舍”表决定要不要换大弹匣。</li>
+      <li><b>每次更新后重看</b>：数据和配装会跟着版本变。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>2. 按枪种选地形与站位 <span class="tag accent">数据</span> <span class="tag muted">经验</span></h3>
+    <div class="scroll"><table class="tbl terrain"><thead><tr><th>枪种 · 代表枪</th><th>核心距离</th><th>优先地形</th><th>打法</th><th>常见满配</th><th>避免</th></tr></thead><tbody><tr><td><a href="#hall" data-cls="ar" class="lnk"><b>突击步枪</b></a><small class="note">示例步枪 A</small></td><td class="num">15–60 m</td><td>街区、半开阔地、据点外围与掩体之间的中距离通道</td><td>进退都能打：先占掩体，在核心区间内开火，打完就换位置<small class="note">数据：10 m 内腰射；50 m 起点射（间隔约 0.12s）</small></td><td>—</td><td class="muted">在室内和冲锋枪、霰弹枪贴脸硬拼；隔着开阔地和狙击手对枪</td></tr><tr><td><a href="#hall" data-cls="smg" class="lnk"><b>冲锋枪</b></a><small class="note">示例冲锋枪 B</small></td><td class="num">6–25 m</td><td>室内、隧道、窄巷、据点内部</td><td>绕侧翼、抢先手，用移动换角度；交火后立刻换位<small class="note">数据：10 m 内腰射</small></td><td>—</td><td class="muted">超过 40 m 的开阔地；在长直道上和步枪、机枪对枪</td></tr></tbody></table></div>
+    <p class="note">核心距离、射击方式和常见满配来自模型数据；地形和打法建议是通用经验。点击枪种名会跳到大厅并筛选。</p>
+  </div>
+
+  <div class="card">
+    <h3>3. 纯腰射、跳着打，还是开镜？ <span class="tag accent">数据</span></h3>
+    
+    <div class="grid3">
+      <div class="mini-card good"><b>0–10 m：腰射 + 横移</b><p>模型里，所有全自动武器在 10 m 以内都是腰射比开镜更快（省掉开镜时间，配激光更明显）。模型只在 12 m 内考虑腰射。蹲下能让腰射散布缩小约 1/4。</p></div>
+      <div class="mini-card warn"><b>10–40 m：站定或蹲下开镜</b><p>开镜时移动会让散布扩大到站定时的约 —。要开火就先停步，或者只在掩体之间小步横移。</p></div>
+      <div class="mini-card bad"><b>不要跳着打</b><p>跳跃时开镜散布约为站定的 —，腰射散布也会增加 —。跳只用来翻越障碍、脱离对方准星，落地站稳后再开火。</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>4. 射击节奏：什么时候连射，什么时候点射 <span class="tag accent">数据</span></h3>
+    <p>模型会在全速连射和几档控速点射之间取最快的那种。结果是：全自动武器在 <b>40 m、50 m</b> 起改用点射更快，每发间隔约 <b>0.12s、0.15s</b>（也就是每秒 4–6 发）。近距离则一直连射。</p>
+    <ul class="rules">
+      <li>远距离点射是在用射速换命中：后坐有时间回正，散布也会恢复。</li>
+      <li>射手步枪不要按满射速连点，留出回正时间反而更快打死人。</li>
+      <li>机枪架起两脚架后可以多连射几发再停（经验）。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>5. 交战决策 <span class="tag muted">经验</span> <span class="tag accent">数据</span></h3>
+    <div class="grid2">
+      <ul class="rules">
+        <li><b>只在核心距离里开第一枪</b>：太远就绕近，太近就拉开，把交火拖回自己的优势距离。</li>
+        <li><b>先手比配件更值钱</b>：满配一般只比原厂快 一两成，而晚开火 200 ms 足以抵消掉这部分优势。提前瞄好对方会出现的位置。</li>
+        <li><b>打完一个先找掩体再换弹</b>：模型按中远距离一个弹匣打 2–3 个人来算，交火间隙及时换弹，不要等打空。</li>
+      </ul>
+      <ul class="rules">
+        <li><b>注意第三方</b>：刚赢下一场交火时血量和弹药都不满，先撤到掩体后面。</li>
+        <li><b>压枪弱就多点射、选“稳”的配件</b>；压枪强可以多连射，把点数换成机动。</li>
+        <li><b>手柄玩家</b>：近距离有辅助瞄准时相当于压枪更强，可以用 <code>--skill 0.85</code> 重新算一份配装来对比（命令见 ENGINE.md）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</div>
+<div id="hallView" hidden>
+<div class="toolbar" role="toolbar" aria-label="筛选">
+  <div class="seg" id="cls" aria-label="枪种"></div>
+  <select id="band" aria-label="排序距离"></select>
+  <select id="sort" aria-label="排序方式">
+    <option value="score">按 eTTK 从快到慢</option>
+    <option value="gain">按改装提升幅度</option>
+    <option value="name">按名称</option>
+  </select>
+  <input id="q" type="search" placeholder="搜索枪名…" aria-label="搜索枪名">
+  <span class="grow"></span><span class="chip num" id="count"></span>
+</div>
+<main>
+  <nav class="list" id="list" aria-label="武器列表"></nav>
+  <div class="detail" id="detail" aria-live="polite"></div>
+</main>
+<div style="padding:0 clamp(14px,3vw,32px) 24px">
+<details class="help"><summary>怎么读这页</summary><ul>
+  <li><b>eTTK</b>：从开始交战到击杀一个满血目标的期望用时（毫秒），开镜、子弹飞行、后坐和散布造成的脱靶、换弹都算在内。</li>
+  <li><b>优势距离</b>：只看原厂素体，和同类枪的中位数比；比同类快的距离权重高。列表默认按这个权重加权排序，也可以切换到某个距离段。</li>
+  <li><b>ms/点</b>：每多花 1 点配件预算，在优势距离上能快多少毫秒。“免费替换”指不加点也能更快。</li>
+  <li><b>稳 / 看打法</b>：压枪水平取弱、中、强三档时都会入选的配件标“稳”。</li>
+</ul></details>
+</div>
+</div>
+<footer>数据来源：hand-written sample for the table adapter · 非官方计算工具，结果用于比较相对强弱，不代表逐毫秒的实测值</footer>
+<script>
+const D = {"meta":{"date":"example","build":"v1","source":"hand-written sample for the table adapter","d":[3,6,10,15,20,25,30,40,50,60,75],"prior":[0.0476,0.0952,0.1543,0.1559,0.1255,0.0974,0.1108,0.0873,0.0542,0.0432,0.0285],"bands":[["近",0,15],["中近",15,35],["中",35,60],["远",60,1000]],"skill":0.6,"radius":0.25},"ref":{"ar":[276,306,451,510,511,570,803,916,1133,1331,1835],"smg":[276,306,451,510,511,570,803,916,1133,1331,1835]},"w":[{"k":"rifle_a","n":"示例步枪 A","c":"ar","cn":"突击步枪","pf":{"core":[15,60],"median":30,"band_share":{"近":0.121,"中近":0.469,"中":0.256,"远":0.154},"best_band":"中近"},"wt":[0.0238,0.0396,0.0581,0.1034,0.0886,0.0565,0.2205,0.136,0.1197,0.0867,0.0672],"s0":728.2,"s1":645.4,"g":11.4,"c0":[311,360,545,534,528,618,640,776,880,1058,1402],"c1":[310,315,434,533,523,518,513,679,787,995,1244],"cost":5.0,"bud":5.0,"fx":[],"it":[["枪口","补偿器",1.0,0,1,"muzzle"],["枪管","长枪管",1.0,0,1,"barrel"],["下挂","垂直握把",1.0,0,0,"under"],["激光","战术激光",1.0,0,1,"laser"],["枪托","轻量枪托",1.0,0,1,"stock"]],"ct":{"muzzle":[27.67,27.675],"laser":[17.81,17.813],"under":[16.44,16.44],"barrel":[16.0,15.997],"stock":[6.38,6.376]},"path":[["枪口","补偿器",1.0,29.48,29.483,1.0],["下挂","直角握把",1.0,18.22,18.223,2.0],["枪管","长枪管",1.0,14.79,14.786,3.0],["激光","战术激光",1.0,16.46,16.459,4.0],["枪托","轻量枪托",1.0,3.8,3.8,5.0]],"mg":[],"free":[],"buy":[["枪口","补偿器",1.0,-29.48,29.483],["下挂","直角握把",1.0,-18.22,18.223],["激光","战术激光",1.0,-16.24,16.237],["下挂","垂直握把",1.0,-15.85,15.854],["枪管","长枪管",1.0,-15.03,15.029],["枪托","轻量枪托",1.0,-3.99,3.995]],"bad":[["弹匣","扩容弹匣",1.0,1.53,-1.53]],"q":[],"st":{"rpm":750,"mag":30,"v0":840.0,"ads":0.262,"kick":0.432,"kick_var":35,"control":null,"precision":null,"hipfire":null,"mobility":null},"ro":[["近战机动",375.8,448.5,16.2,4.0,[["枪口","补偿器",1.0,0],["枪管","长枪管",1.0,0],["下挂","垂直握把",1.0,0],["激光","战术激光",1.0,0]],["近"]],["中距控枪",553.3,627.7,11.8,5.0,[["枪口","补偿器",1.0,0],["枪管","长枪管",1.0,0],["下挂","直角握把",1.0,0],["激光","战术激光",1.0,0],["枪托","轻量枪托",1.0,0]],["中近","中"]],["远距架点",1029.9,1194.9,13.8,5.0,[["枪口","补偿器",1.0,0],["枪管","长枪管",1.0,0],["下挂","垂直握把",1.0,0],["激光","战术激光",1.0,0],["弹匣","扩容弹匣",1.0,0]],["远"]]]},{"k":"smg_b","n":"示例冲锋枪 B","c":"smg","cn":"冲锋枪","pf":{"core":[6,25],"median":10,"band_share":{"近":0.52,"中近":0.399,"中":0.056,"远":0.025},"best_band":"近"},"wt":[0.0619,0.1593,0.2986,0.1448,0.1088,0.1054,0.0402,0.0376,0.0184,0.0156,0.0093],"s0":491.0,"s1":421.9,"g":14.1,"c0":[241,251,358,485,495,522,966,1057,1387,1604,2269],"c1":[233,233,259,447,449,460,739,962,1178,1463,2187],"cost":5.0,"bud":5.0,"fx":[],"it":[["枪口","补偿器",1.0,0,1,"muzzle"],["下挂","垂直握把",1.0,0,0,"under"],["激光","战术激光",1.0,0,1,"laser"],["枪托","轻量枪托",1.0,0,1,"stock"],["弹药","高速弹",1.0,0,1,"ammo"]],"ct":{"laser":[29.82,29.824],"stock":[11.22,11.22],"muzzle":[10.22,10.221],"ammo":[8.4,8.397],"under":[7.49,7.495]},"path":[["激光","战术激光",1.0,30.82,30.821,1.0],["枪口","补偿器",1.0,11.22,11.224,2.0],["枪托","轻量枪托",1.0,11.22,11.22,3.0],["弹药","高速弹",1.0,8.4,8.397,4.0],["下挂","垂直握把",1.0,7.49,7.495,5.0]],"mg":[],"free":[],"buy":[["激光","战术激光",1.0,-30.82,30.821],["枪口","补偿器",1.0,-11.62,11.615],["枪托","轻量枪托",1.0,-11.6,11.6],["下挂","垂直握把",1.0,-8.82,8.817],["弹药","高速弹",1.0,-8.4,8.397]],"bad":[],"q":[],"st":{"rpm":950,"mag":32,"v0":585.0,"ads":0.162,"kick":0.374,"kick_var":45,"control":null,"precision":null,"hipfire":null,"mobility":null},"ro":[["近战机动",246.7,304.8,19.0,5.0,[["枪口","补偿器",1.0,0],["下挂","垂直握把",1.0,0],["激光","战术激光",1.0,0],["枪托","轻量枪托",1.0,0],["弹药","高速弹",1.0,0]],["近"]],["中距控枪",634.8,733.8,13.5,5.0,[["枪口","补偿器",1.0,0],["下挂","垂直握把",1.0,0],["激光","战术激光",1.0,0],["枪托","轻量枪托",1.0,0],["弹药","高速弹",1.0,0]],["中近","中"]],["远距架点",1653.0,1868.7,11.5,5.0,[["枪口","补偿器",1.0,0],["下挂","垂直握把",1.0,0],["弹匣","扩容弹匣",1.0,0],["枪托","轻量枪托",1.0,0],["弹药","高速弹",1.0,0]],["远"]]]}]};
+const M = D.meta;
+const CLS_ORDER = ["ar", "carbine", "smg", "lmg", "dmr", "sniper", "shotgun", "sidearm"];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (v, n = 0) => v == null ? '—' : Number(v).toFixed(n);
+const st = { cls: 'all', band: 'weighted', q: '', sort: 'score', key: null, role: -1 };
+
+function bandMs(curve, band) {
+  let s = 0, q = 0;
+  M.d.forEach((d, i) => { if (d >= band[1] && d < band[2]) { s += curve[i] * M.prior[i]; q += M.prior[i]; } });
+  return q ? s / q : Infinity;
+}
+function metric(w) {
+  if (st.band === 'weighted') return w.s1;
+  const b = M.bands.find(b => b[0] === st.band);
+  return bandMs(w.c1, b);
+}
+function filtered() {
+  const q = st.q.trim().toLowerCase();
+  let L = D.w.filter(w => (st.cls === 'all' || w.c === st.cls) && (!q || (w.n + ' ' + w.k + ' ' + w.cn).toLowerCase().includes(q)));
+  const key = { score: metric, gain: w => -w.g, name: w => w.n }[st.sort];
+  const ci = c => (CLS_ORDER.indexOf(c) + 99) % 99;
+  const grouped = st.cls === 'all' && st.sort !== 'name';
+  L.sort((a, b) => {
+    if (grouped && a.c !== b.c) return ci(a.c) - ci(b.c);
+    const x = key(a), y = key(b); return typeof x === 'string' ? x.localeCompare(y) : x - y;
+  });
+  return L;
+}
+
+function renderControls() {
+  const classes = [...new Set(D.w.map(w => w.c))].sort((a, b) => (CLS_ORDER.indexOf(a) + 99) % 99 - (CLS_ORDER.indexOf(b) + 99) % 99);
+  const name = c => (D.w.find(w => w.c === c) || {}).cn || c;
+  $('#cls').innerHTML = [['all', '全部']].concat(classes.map(c => [c, name(c)])).map(([c, t]) =>
+    `<button type="button" data-c="${c}" aria-pressed="${st.cls === c}">${esc(t)}</button>`).join('');
+  $('#cls').querySelectorAll('button').forEach(b => b.onclick = () => { st.cls = b.dataset.c; render(); });
+  $('#band').innerHTML = [['weighted', '按优势距离加权']].concat(M.bands.slice(0, 4).map(b => [b[0], `${b[0]} ${b[1]}–${b[2] >= 1000 ? '∞' : b[2]}m`]))
+    .map(([v, t]) => `<option value="${v}" ${st.band === v ? 'selected' : ''}>${esc(t)}</option>`).join('');
+}
+
+function itemHtml(w, lo, hi) {
+  const v = metric(w);
+  const pct = Number.isFinite(v) && hi > lo ? 100 - 85 * (v - lo) / (hi - lo) : 100;
+  return `<div class="item" role="button" tabindex="0" data-k="${w.k}" aria-current="${w.k === st.key}">
+    <span class="name">${esc(w.n)}</span><span class="score num">${fmt(v)}<small class="note"> ms</small></span>
+    <div class="meta"><span>${esc(w.cn)}</span><span class="tag accent">${esc(w.pf.best_band)}</span><span class="num">提升 ${fmt(w.g, 1)}%</span></div>
+    <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div></div>`;
+}
+function range(L) {
+  const vals = L.map(metric).filter(Number.isFinite);
+  return [Math.min(...vals), Math.max(...vals)];
+}
+function renderList(L) {
+  const el = $('#list');
+  if (!L.length) { el.innerHTML = '<div class="empty">没有匹配的武器</div>'; return; }
+  if (st.cls === 'all' && st.sort !== 'name') {
+    // different classes are not comparable on one scale: group them, bars are relative within a class
+    const groups = {};
+    L.forEach(w => (groups[w.c] = groups[w.c] || []).push(w));
+    const order = Object.keys(groups).sort((a, b) => (CLS_ORDER.indexOf(a) + 99) % 99 - (CLS_ORDER.indexOf(b) + 99) % 99);
+    el.innerHTML = order.map(c => { const g = groups[c], [lo, hi] = range(g);
+      return `<div class="grp"><span>${esc(g[0].cn)}</span><span class="num">${g.length}</span></div>` + g.map(w => itemHtml(w, lo, hi)).join(''); }).join('');
+  } else {
+    const [lo, hi] = range(L);
+    el.innerHTML = L.map(w => itemHtml(w, lo, hi)).join('');
+  }
+  el.querySelectorAll('.item').forEach(it => {
+    const go = () => { st.key = it.dataset.k; render(); if (innerWidth < 860) $('#detail').scrollIntoView({behavior: 'smooth'}); };
+    it.onclick = go; it.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+  });
+}
+
+function chart(w) {
+  const W = 760, H = 260, pl = 46, pr = 14, pt = 12, pb = 34;
+  const ds = M.d, cap = 3000;
+  const x = d => pl + (W - pl - pr) * Math.log(d / ds[0]) / Math.log(ds[ds.length - 1] / ds[0]);
+  const ref = D.ref[w.c] || [];
+  const ymax = Math.min(cap, Math.max(...w.c0, ...w.c1, ...ref) * 1.05);
+  const y = v => pt + (H - pt - pb) * (1 - Math.min(v, ymax) / ymax);
+  const path = c => c.map((v, i) => `${i ? 'L' : 'M'}${x(ds[i]).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  const wmax = Math.max(...w.wt);
+  const bars = w.wt.map((v, i) => {
+    const x0 = i ? (x(ds[i - 1]) + x(ds[i])) / 2 : pl, x1 = i < ds.length - 1 ? (x(ds[i]) + x(ds[i + 1])) / 2 : W - pr;
+    const h = (H - pt - pb) * 0.9 * v / wmax;
+    return `<rect class="w" x="${x0.toFixed(1)}" y="${(H - pb - h).toFixed(1)}" width="${(x1 - x0).toFixed(1)}" height="${h.toFixed(1)}"><title>${ds[i]}m 权重 ${(v * 100).toFixed(1)}%</title></rect>`;
+  }).join('');
+  const ticks = [0, .25, .5, .75, 1].map(f => Math.round(ymax * f / 100) * 100);
+  const grid = ticks.map(t => `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}"/><text x="${pl - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`).join('');
+  const xt = ds.filter(d => [3, 10, 20, 30, 50, 75, 110, 150].includes(d)).map(d => `<text x="${x(d)}" y="${H - 12}" text-anchor="middle">${d}m</text>`).join('');
+  const dots = w.c1.map((v, i) => `<circle class="dot" cx="${x(ds[i]).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3"><title>${ds[i]}m：原厂 ${w.c0[i]} → 满配 ${v} ms</title></circle>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(w.n)} 各距离 eTTK 曲线">
+    <g class="grid">${grid}</g>${bars}${xt}
+    ${ref.length ? `<path class="ref" d="${path(ref)}"/>` : ''}<path class="stock" d="${path(w.c0)}"/><path class="best" d="${path(w.c1)}"/>${dots}</svg>
+    <div class="legend"><span><i style="border-color:var(--accent)"></i>满配</span><span><i style="border-color:var(--chart-stock);border-top-style:dashed"></i>原厂</span>
+    <span><i style="border-color:var(--chart-ref);border-top-style:dotted"></i>同类中位数</span><span><i style="border-color:var(--accent);opacity:.3;border-top-width:8px"></i>优势距离权重</span>
+    <span>纵轴越低越快，超过 ${cap}ms 截断</span></div>`;
+}
+
+function renderDetail(w) {
+  const el = $('#detail');
+  if (!w) { el.innerHTML = ''; return; }
+  const pf = w.pf;
+  const share = Object.entries(pf.band_share).filter(([, v]) => v >= .05).map(([k, v]) => `<span class="chip">${esc(k)} ${Math.round(v * 100)}%</span>`).join('');
+  const tag = it => it[3] ? '<span class="tag muted">原厂</span>' : (it[4] ? '<span class="tag good">稳</span>' : '<span class="tag warn">看打法</span>');
+  const role = st.role >= 0 && w.ro[st.role] ? w.ro[st.role] : null;
+  const roleBtns = w.ro.length ? `<div class="roles seg" role="group" aria-label="打法">
+      <button type="button" data-r="-1" aria-pressed="${!role}">按优势距离（推荐）</button>
+      ${w.ro.map((r, i) => `<button type="button" data-r="${i}" aria-pressed="${st.role === i}">${esc(r[0])}</button>`).join('')}</div>` : '';
+  const items = role
+    ? role[5].map(it => `<tr><td>${esc(it[0])}</td><td><b>${esc(it[1])}</b></td><td class="r num">${fmt(it[2])}</td><td class="r">—</td><td class="r">—</td><td>${it[3] ? '<span class="tag muted">原厂</span>' : ''}</td></tr>`).join('')
+    : w.it.map(it => { const c = w.ct[it[5]];
+    return `<tr><td>${esc(it[0])}</td><td><b>${esc(it[1])}</b></td><td class="r num">${fmt(it[2])}</td>
+      <td class="r num">${c ? fmt(c[0]) : '—'}</td><td class="r num">${c && c[1] != null ? fmt(c[1], 1) : '—'}</td><td>${tag(it)}</td></tr>`; }).join('');
+  const path = w.path.map(p => `<li><div class="what"><b>${esc(p[0])} → ${esc(p[1])}</b>
+      <small>${p[2] > 0 ? '+' : ''}${fmt(p[2])} 点 · 累计 ${fmt(p[5])}/${fmt(w.bud)} 点</small></div>
+      <div class="gain num">-${fmt(p[3])} ms<small>${p[4] == null ? '免费替换' : fmt(p[4], 1) + ' ms/点'}</small></div>
+      <div class="prog"><i style="width:${Math.min(100, 100 * p[5] / w.bud).toFixed(0)}%"></i></div></li>`).join('');
+  const bands = M.bands.slice(0, 4).map(b => b[0]).filter(b => w.mg.some(m => b in m[4]));
+  const bestB = Object.fromEntries(bands.map(b => [b, Math.min(...w.mg.map(m => m[4][b] ?? 1e9))]));
+  const mags = w.mg.map(m => `<tr class="${m[5] ? 'on' : ''}"><td><b>${esc(m[0])}</b></td><td class="r num">${m[1]}</td>
+      <td class="r num">${fmt(m[2], 2)}s</td><td class="r num">${fmt(m[3], 2)}s</td>
+      ${bands.map(b => `<td class="r num ${m[4][b] === bestB[b] ? 'best-cell' : ''}">${m[4][b] ?? '—'}</td>`).join('')}
+      <td>${[m[5] ? '<span class="tag accent">满配选择</span>' : '', m[6] ? '<span class="tag muted">原厂</span>' : '',
+             m[7] ? '<span class="tag bad">负面偏大</span>' : '', !m[8] ? '<span class="tag warn">超预算</span>' : ''].join(' ')}</td></tr>`).join('');
+  const li = (arr, f) => arr.length ? `<ul class="mini">${arr.map(f).join('')}</ul>` : '<p class="note">无</p>';
+  el.innerHTML = `
+  <section class="card">
+    <h2>${esc(w.n)} <small class="note">${esc(w.cn)}</small></h2>
+    <div class="chips"><span class="chip accent">优势距离：${esc(pf.best_band)}</span><span class="chip">核心 ${pf.core[0]}–${pf.core[1]}m</span>${share}
+      ${w.fx.map(f => `<span class="chip">预留 ${esc(f[0])}（${fmt(f[1])}点）</span>`).join('')}</div>
+    <div class="kpis">
+      <div class="kpi"><span>原厂加权 eTTK</span><b class="num">${fmt(w.s0)} ms</b></div>
+      <div class="kpi good"><span>满配加权 eTTK</span><b class="num">${fmt(w.s1)} ms</b></div>
+      <div class="kpi good"><span>提升</span><b class="num">${fmt(w.g, 1)}%</b></div>
+      <div class="kpi"><span>满配点数</span><b class="num">${fmt(w.cost)} / ${fmt(w.bud)}</b></div>
+      <div class="kpi"><span>射速 · 弹匣 · 开镜</span><b class="num" style="font-size:1rem">${fmt(w.st.rpm)} · ${w.st.mag} · ${fmt(w.st.ads, 2)}s</b></div>
+    </div>
+  </section>
+  <section class="card"><h3>各距离击杀时间 <small>阴影越高 = 这把枪在该距离越占优</small></h3>${chart(w)}</section>
+  <section class="card"><h3>毕业配装 <small>${role ? `${esc(role[0])}：只看 ${role[6].map(esc).join('、')} 距离段，该段 eTTK ${fmt(role[2])} → ${fmt(role[1])} ms（快 ${fmt(role[3], 1)}%），${fmt(role[4])}/${fmt(w.bud)} 点` : '贡献 = 换回原厂会慢多少 ms'}</small></h3>
+    ${roleBtns}
+    <div class="scroll"><table class="tbl"><thead><tr><th>槽位</th><th>配件</th><th class="r">点数</th><th class="r">贡献 ms</th><th class="r">ms/点</th><th>稳定性</th></tr></thead><tbody>${items}</tbody></table></div></section>
+  ${w.path.length ? `<section class="card"><h3>未满级升级顺序 <small>解锁到哪一步就装到哪一步</small></h3><ol class="steps">${path}</ol></section>` : ''}
+  ${w.mg.length > 1 ? `<section class="card"><h3>弹匣取舍 <small>其余按满配不变；各距离段 eTTK（ms），绿色为该段最快</small></h3>
+    <div class="scroll"><table class="tbl"><thead><tr><th>弹匣</th><th class="r">容量</th><th class="r">开镜</th><th class="r">换弹</th>${bands.map(b => `<th class="r">${esc(b)}</th>`).join('')}<th>说明</th></tr></thead><tbody>${mags}</tbody></table></div>
+    <p class="note">中远距离按持续交战计算：一个弹匣通常要打不止一个敌人、也不需要快速转点，所以容量更重要；开镜速度在远处的权重更低。“负面偏大”指开镜慢了 0.05 秒以上，或换弹慢了 25% 以上。</p></section>` : ''}
+  <section class="card cols">
+    <div><h3>免费提升 <small>不加点就能更快</small></h3>${li(w.free, s => `<li><span>${esc(s[0])} → ${esc(s[1])}</span><span class="num" style="color:var(--good)">${fmt(s[3])} ms</span></li>`)}</div>
+    <div><h3>最划算的加点 <small>ms/点</small></h3>${li(w.buy, s => `<li><span>${esc(s[0])} → ${esc(s[1])}（+${fmt(s[2])}）</span><span class="num">${fmt(s[4], 1)}</span></li>`)}</div>
+    <div><h3>避坑 <small>加点反而变慢</small></h3>${li(w.bad, s => `<li><span>${esc(s[1])}</span><span class="num" style="color:var(--bad)">+${fmt(s[3])} ms</span></li>`)}</div>
+  </section>
+  ${w.q.length ? `<p class="note">定性配件（模型没有计入，按需取舍）：${w.q.map(esc).join('、')}</p>` : ''}`;
+  el.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { st.role = +b.dataset.r; renderDetail(w); });
+}
+
+function render() {
+  renderControls();
+  const L = filtered();
+  if (!L.some(w => w.k === st.key)) st.key = L.length ? L[0].k : null;
+  renderList(L);
+  renderDetail(D.w.find(w => w.k === st.key));
+  $('#count').textContent = `${L.length} 把`;
+}
+
+$('#q').oninput = e => { st.q = e.target.value; render(); };
+$('#band').onchange = e => { st.band = e.target.value; render(); };
+$('#sort').onchange = e => { st.sort = e.target.value; render(); };
+$('#theme').onclick = () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark';
+};
+
+// ---------- landing page / hall switching ----------
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+function show(view, anchor, smooth) {
+  const hall = view === 'hall';
+  $('#introView').hidden = hall; $('#hallView').hidden = !hall;
+  $('#tabIntro').setAttribute('aria-current', hall ? 'false' : 'page');
+  $('#tabHall').setAttribute('aria-current', hall ? 'page' : 'false');
+  if (hall) render();
+  const target = anchor && document.getElementById(anchor);
+  if (target) target.scrollIntoView({behavior: smooth ? 'smooth' : 'auto'}); else window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a) return;
+  const id = a.getAttribute('href').slice(1);
+  e.preventDefault();
+  if (a.dataset.cls) { st.cls = a.dataset.cls; st.key = null; }
+  if (id === 'hall' || a.dataset.go === 'hall') { history.replaceState(null, '', '#hall'); show('hall'); }
+  else { history.replaceState(null, '', '#' + id); show('intro', id === 'intro' ? null : id, true); }
+});
+const skip = $('#skipIntro');
+if (skip) { skip.checked = store.get('skipIntro') === '1'; skip.onchange = () => store.set('skipIntro', skip.checked ? '1' : '0'); }
+show(location.hash === '#hall' || store.get('skipIntro') === '1' ? 'hall' : 'intro',
+     ['logic', 'tactics'].includes(location.hash.slice(1)) ? location.hash.slice(1) : null);
+</script>
+</body>
+</html>

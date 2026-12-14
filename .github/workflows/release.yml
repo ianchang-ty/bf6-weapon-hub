@@ -1,4 +1,4 @@
-name: Build Minimal-Privilege Desktop EXE & Android APK
+name: Build Minimal-Privilege Desktop EXE, Android APK & Offline Web Hall
 
 on:
   push:
@@ -11,8 +11,19 @@ permissions:
   contents: read
 
 jobs:
+  verify-engine:
+    name: Verify Swap-Yield Engine Unit Tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Unit Tests
+        run: python3 -m unittest discover -s tests
+
   build-windows:
     name: Build Windows Single-File EXE
+    needs: [verify-engine]
     runs-on: windows-latest
     permissions:
       contents: read
@@ -36,7 +47,8 @@ jobs:
           path: dist/BF6WeaponHub.exe
 
   build-android:
-    name: Build Zero-Permission Android APK
+    name: Build Zero-Permission Android APK & Offline Web Bundles
+    needs: [verify-engine]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -70,17 +82,20 @@ jobs:
           fi
           cp "$APK_PATH" BF6WeaponHub-Android-ZeroPerm.apk
 
-      - name: Package Offline Mobile PWA Zip
+      - name: Package Offline Mobile PWA Zip & Single-File Yield Hall HTML
         run: |
-          cd mobile-pwa && zip -r ../BF6WeaponHub-MobilePWA-Offline.zip .
+          (cd mobile-pwa && zip -r ../BF6WeaponHub-MobilePWA-Offline.zip .)
+          LATEST_HALL=$(ls -1 docs/reports/bf6/*/hall.html | sort | tail -n 1)
+          cp "$LATEST_HALL" BF6WeaponHub-YieldHall-Offline.html
 
-      - name: Upload Mobile Artifacts
+      - name: Upload Mobile & Web Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: BF6WeaponHub-Mobile
+          name: BF6WeaponHub-Mobile-Web
           path: |
             BF6WeaponHub-Android-ZeroPerm.apk
             BF6WeaponHub-MobilePWA-Offline.zip
+            BF6WeaponHub-YieldHall-Offline.html
 
   publish-release:
     name: Publish GitHub Release
@@ -107,5 +122,6 @@ jobs:
           files: |
             release-files/BF6WeaponHub.exe
             release-files/BF6WeaponHub-Android-ZeroPerm.apk
+            release-files/BF6WeaponHub-YieldHall-Offline.html
             release-files/BF6WeaponHub-MobilePWA-Offline.zip
             release-files/SHA256SUMS.txt

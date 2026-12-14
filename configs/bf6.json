@@ -1,0 +1,34 @@
+{
+  "game": "bf6",
+  "title": "战地风云 6",
+  "distances": [3, 6, 10, 15, 20, 25, 30, 40, 50, 60, 75, 90, 110, 130, 150],
+  "bands": [["近", 0, 15], ["中近", 15, 35], ["中", 35, 60], ["远", 60, 100], ["超远", 100, 1000]],
+  "range_prior": {"median_m": 28, "sigma": 0.85, "floor": 0.04},
+  "profile": {
+    "beta": 4.0,
+    "peer_groups": {
+      "ar": ["ar", "carbine"], "carbine": ["ar", "carbine"],
+      "smg": ["smg"], "lmg": ["lmg"], "dmr": ["dmr"], "sniper": ["sniper"],
+      "shotgun": ["shotgun"], "sidearm": ["sidearm"]
+    }
+  },
+  "combat": {
+    "skill": 0.6,
+    "lag_s": 0.3,
+    "aim_error_deg": 0.08,
+    "target_radius_m": 0.25,
+    "head_share": 0.0,
+    "hip_max_m": 12,
+    "sprint_share_close": 0.35,
+    "sprint_share_decay_m": 20,
+    "max_ettk_ms": 4000,
+    "tap_intervals_s": [0.12, 0.18, 0.26],
+    "sway_weight": 0.2,
+    "targets_per_mag": [[0, 1.3], [20, 1.6], [40, 2.2], [75, 2.8]],
+    "ads_weight": [[0, 1.0], [25, 0.85], [50, 0.6], [90, 0.45]]
+  },
+  "adapter": {"bloom_scale": 0.1, "bloom_cap_deg": 0.6,
+              "sway_weight_by_class": {"sniper": 0.6, "dmr": 0.4}},
+  "sensitivity": {"skill": [0.35, 0.85]},
+  "roles": [["近战机动", ["近"]], ["中距控枪", ["中近", "中"]], ["远距架点", ["远", "超远"]]]
+}

@@ -1,4 +1,4 @@
-name: Deploy Mobile PWA to GitHub Pages
+name: Deploy Mobile PWA & Web Yield Hall to GitHub Pages
 
 on:
   push:
@@ -27,13 +27,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Run Swap-Yield Engine Unit Tests
+        run: python3 -m unittest discover -s tests
+
+      - name: Stage Mobile PWA & Latest Widescreen Yield Hall
+        run: |
+          mkdir -p _site
+          cp -r mobile-pwa/. _site/
+          LATEST_HALL=$(ls -1 docs/reports/bf6/*/hall.html | sort | tail -n 1)
+          echo "Publishing Yield Hall from: ${LATEST_HALL}"
+          cp "$LATEST_HALL" _site/hall.html
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload mobile-pwa static bundle only
+      - name: Upload Pages static bundle
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "./mobile-pwa"
+          path: "./_site"
 
       - name: Deploy to GitHub Pages
         id: deployment

@@ -1,0 +1,12 @@
+{
+  "game": "example",
+  "title": "示例游戏（5 配件制，表格适配器）",
+  "adapter_type": "table",
+  "distances": [3, 6, 10, 15, 20, 25, 30, 40, 50, 60, 75],
+  "bands": [["近", 0, 15], ["中近", 15, 35], ["中", 35, 60], ["远", 60, 1000]],
+  "range_prior": {"median_m": 20, "sigma": 0.8, "floor": 0.04},
+  "profile": {"beta": 4.0, "peer_groups": {"ar": ["ar", "smg"], "smg": ["ar", "smg"]}},
+  "combat": {"skill": 0.6, "lag_s": 0.3, "aim_error_deg": 0.08, "target_radius_m": 0.25},
+  "sensitivity": {"skill": [0.35, 0.85]},
+  "roles": [["近战机动", ["近"]], ["中距控枪", ["中近", "中"]], ["远距架点", ["远"]]]
+}

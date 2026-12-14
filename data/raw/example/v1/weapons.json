@@ -1,0 +1,73 @@
+{
+  "meta": {"date": "example", "source": "hand-written sample for the table adapter"},
+  "weapons": [
+    {
+      "key": "rifle_a", "name": "示例步枪 A", "cls": "ar", "cls_name": "突击步枪",
+      "budget": 5, "reserved": 0, "fire": "auto",
+      "base": {
+        "dmg": [[0, 30], [25, 30], [25, 24], [50, 24], [50, 20]],
+        "mult": {"head": 1.5, "upper_torso": 1.0},
+        "rpm": 750, "mag": 30, "reload_s": 2.2, "v0": 700, "ads_s": 0.26,
+        "kick_deg": 0.55, "kick_var_deg": 35, "bloom_deg": 0.03,
+        "spread_ads_deg": 0.05, "spread_hip_deg": 2.4, "sprint_to_fire_s": 0.22
+      },
+      "stock": [],
+      "slots": [
+        {"id": "muzzle", "name": "枪口", "options": [
+          {"id": "comp", "name": "补偿器", "cost": 1, "unlock": 8, "mods": {"kick_deg": ["*", 0.85]}},
+          {"id": "supp", "name": "消音器", "cost": 1, "unlock": 20, "mods": {"kick_deg": ["*", 0.92], "ads_s": ["+", 0.02]}}
+        ]},
+        {"id": "barrel", "name": "枪管", "options": [
+          {"id": "long", "name": "长枪管", "cost": 1, "unlock": 12,
+           "mods": {"v0": ["*", 1.2], "ads_s": ["+", 0.03], "dmg": ["=", [[0, 30], [35, 30], [35, 24], [65, 24], [65, 20]]]}},
+          {"id": "short", "name": "短枪管", "cost": 1, "unlock": 4, "mods": {"ads_s": ["*", 0.9], "kick_deg": ["*", 1.08]}}
+        ]},
+        {"id": "under", "name": "下挂", "options": [
+          {"id": "vgrip", "name": "垂直握把", "cost": 1, "unlock": 2, "mods": {"kick_deg": ["*", 0.88], "ads_s": ["+", 0.01]}},
+          {"id": "angled", "name": "直角握把", "cost": 1, "unlock": 15, "mods": {"ads_s": ["*", 0.9]}}
+        ]},
+        {"id": "laser", "name": "激光", "options": [
+          {"id": "laser", "name": "战术激光", "cost": 1, "unlock": 6, "mods": {"spread_hip_deg": ["*", 0.75], "ads_s": ["*", 0.95]}}
+        ]},
+        {"id": "mag", "name": "弹匣", "options": [
+          {"id": "ext", "name": "扩容弹匣", "cost": 1, "unlock": 10, "mods": {"mag": ["=", 45], "ads_s": ["+", 0.02], "reload_s": ["+", 0.3]}}
+        ]},
+        {"id": "stock", "name": "枪托", "options": [
+          {"id": "light", "name": "轻量枪托", "cost": 1, "unlock": 9, "mods": {"ads_s": ["*", 0.92], "kick_deg": ["*", 1.05]}}
+        ]}
+      ]
+    },
+    {
+      "key": "smg_b", "name": "示例冲锋枪 B", "cls": "smg", "cls_name": "冲锋枪",
+      "budget": 5, "reserved": 0, "fire": "auto",
+      "base": {
+        "dmg": [[0, 25], [12, 25], [12, 20], [30, 20], [30, 15]],
+        "mult": {"head": 1.4, "upper_torso": 1.0},
+        "rpm": 950, "mag": 32, "reload_s": 1.9, "v0": 450, "ads_s": 0.19,
+        "kick_deg": 0.5, "kick_var_deg": 45, "bloom_deg": 0.04,
+        "spread_ads_deg": 0.06, "spread_hip_deg": 1.8, "sprint_to_fire_s": 0.15
+      },
+      "stock": [],
+      "slots": [
+        {"id": "muzzle", "name": "枪口", "options": [
+          {"id": "comp", "name": "补偿器", "cost": 1, "unlock": 8, "mods": {"kick_deg": ["*", 0.85]}}
+        ]},
+        {"id": "under", "name": "下挂", "options": [
+          {"id": "vgrip", "name": "垂直握把", "cost": 1, "unlock": 2, "mods": {"kick_deg": ["*", 0.88]}}
+        ]},
+        {"id": "laser", "name": "激光", "options": [
+          {"id": "laser", "name": "战术激光", "cost": 1, "unlock": 6, "mods": {"spread_hip_deg": ["*", 0.7], "ads_s": ["*", 0.95]}}
+        ]},
+        {"id": "mag", "name": "弹匣", "options": [
+          {"id": "ext", "name": "扩容弹匣", "cost": 1, "unlock": 10, "mods": {"mag": ["=", 50], "ads_s": ["+", 0.02]}}
+        ]},
+        {"id": "stock", "name": "枪托", "options": [
+          {"id": "light", "name": "轻量枪托", "cost": 1, "unlock": 9, "mods": {"ads_s": ["*", 0.9], "sprint_to_fire_s": ["*", 0.85]}}
+        ]},
+        {"id": "ammo", "name": "弹药", "options": [
+          {"id": "hv", "name": "高速弹", "cost": 1, "unlock": 14, "mods": {"v0": ["*", 1.3]}}
+        ]}
+      ]
+    }
+  ]
+}

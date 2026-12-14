@@ -61,6 +61,10 @@ namespace BF6WeaponHub
         private string _cmpKeyB = "hk433";
         private string _cmpRoleB = "factory";
 
+        // Swap-Yield & Strategy state
+        private string _yieldSubMode = "weapon";
+        private int _yieldRoleIdx = -1;
+
         // Layout containers
         private StackPanel _tabBarPanel;
         private StackPanel _bandBarPanel;
@@ -145,7 +149,7 @@ namespace BF6WeaponHub
             titleStack.Children.Add(titleRow);
             titleStack.Children.Add(new TextBlock
             {
-                Text = "电脑端职责：100点自由枪匠实时重算 · 双枪同屏横向PK · 副屏置顶配装对照（与游戏进程完全物理隔离）",
+                Text = "电脑端职责：配件交换收益率与弹匣取舍 · 100点自由枪匠重算 · 双枪同屏PK · 副屏置顶对照（与游戏进程完全物理隔离）",
                 FontSize = 12,
                 Foreground = TextMuted,
                 Margin = new Thickness(0, 3, 0, 0)
@@ -319,6 +323,7 @@ namespace BF6WeaponHub
             string[,] tabs = new string[,]
             {
                 { "hall", "🎯 配装大厅与过渡" },
+                { "yield", "📈 收益率与实战策略" },
                 { "gunsmith", "🔧 100点自由枪匠" },
                 { "compare", "⚖ 双枪横向对比" }
             };
@@ -500,6 +505,7 @@ namespace BF6WeaponHub
                     {
                         _selectedKey = capturedKey;
                         _selectedRole = null;
+                        _yieldRoleIdx = -1;
                         ResetCustomToFactory(_selectedKey);
                         RenderWeaponList();
                         RenderWorkspace();
@@ -586,6 +592,7 @@ namespace BF6WeaponHub
             if (!_wByKey.ContainsKey(_selectedKey)) return;
 
             if (_activeTab == "hall") RenderHallDetail();
+            else if (_activeTab == "yield") RenderYieldWorkspace();
             else if (_activeTab == "gunsmith") RenderGunsmithSimulator();
             else if (_activeTab == "compare") RenderComparator();
         }
@@ -632,6 +639,16 @@ namespace BF6WeaponHub
             headRow.Children.Add(titleInfo);
 
             StackPanel actionBtns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            Button toYieldBtn = MakeActionButton("📈 交换收益率与弹匣", BgCard2, GoodGreen, new Thickness(0, 0, 8, 0));
+            toYieldBtn.Click += delegate
+            {
+                _activeTab = "yield";
+                _yieldSubMode = "weapon";
+                RenderTopTabs();
+                RenderWorkspace();
+            };
+            actionBtns.Children.Add(toYieldBtn);
+
             Button toGsBtn = MakeActionButton("🔧 载入此方案到自由枪匠", AccentOrange, Brushes.White, new Thickness(0, 0, 8, 0));
             toGsBtn.Click += delegate
             {
@@ -1280,6 +1297,543 @@ namespace BF6WeaponHub
             sb.AppendLine();
 
             File.WriteAllText(dlg.FileName, sb.ToString(), Encoding.UTF8);
+        }
+
+        private void RenderYieldWorkspace()
+        {
+            Dictionary<string, object> w = _wByKey[_selectedKey];
+            Dictionary<string, object> y = w.ContainsKey("yield") ? DataHelper.AsDict(w["yield"]) : null;
+
+            DockPanel topSwitch = new DockPanel { Margin = new Thickness(0, 0, 0, 14) };
+            StackPanel subBtns = new StackPanel { Orientation = Orientation.Horizontal };
+
+            Button bWeapon = MakeActionButton(
+                "🔬 当前武器 · 交换收益率与弹匣 (" + DataHelper.Str(w, "name", "") + ")",
+                _yieldSubMode == "weapon" ? AccentOrange : BgCard2,
+                _yieldSubMode == "weapon" ? Brushes.White : TextMain,
+                new Thickness(0, 0, 8, 0));
+            bWeapon.Click += delegate { _yieldSubMode = "weapon"; RenderWorkspace(); };
+            subBtns.Children.Add(bWeapon);
+
+            Button bGuide = MakeActionButton(
+                "📘 全局配枪逻辑与实战策略（预算分配 · 地形站位 · 腰射/点射数据）",
+                _yieldSubMode == "guide" ? AccentOrange : BgCard2,
+                _yieldSubMode == "guide" ? Brushes.White : TextMain,
+                new Thickness(0));
+            bGuide.Click += delegate { _yieldSubMode = "guide"; RenderWorkspace(); };
+            subBtns.Children.Add(bGuide);
+
+            DockPanel.SetDock(subBtns, Dock.Left);
+            topSwitch.Children.Add(subBtns);
+            _rightContent.Children.Add(topSwitch);
+
+            if (_yieldSubMode == "guide")
+            {
+                RenderGlobalStrategyGuide();
+            }
+            else if (y != null)
+            {
+                RenderWeaponYield(w, y);
+            }
+            else
+            {
+                _rightContent.Children.Add(new TextBlock { Text = "当前数据包未包含交换收益率数据。", Foreground = TextMuted });
+            }
+        }
+
+        private void RenderWeaponYield(Dictionary<string, object> w, Dictionary<string, object> y)
+        {
+            Dictionary<string, object> pf = DataHelper.AsDict(y["pf"]);
+            string bestBand = DataHelper.Str(pf, "best_band", "中近");
+            IList core = pf != null && pf.ContainsKey("core") ? DataHelper.AsList(pf["core"]) : null;
+            string coreStr = (core != null && core.Count >= 2 && core[0] != null)
+                ? (Convert.ToString(core[0]) + "–" + Convert.ToString(core[1]) + "m")
+                : "—";
+
+            DockPanel head = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
+            StackPanel titleCol = new StackPanel();
+            StackPanel row1 = new StackPanel { Orientation = Orientation.Horizontal };
+            row1.Children.Add(new TextBlock { Text = DataHelper.Str(w, "name", ""), FontSize = 20, FontWeight = FontWeights.Bold });
+            row1.Children.Add(MakeBadge("优势距离：" + bestBand + " · 核心 " + coreStr, BgCard2, GoodGreen, new Thickness(10, 0, 0, 0)));
+            titleCol.Children.Add(row1);
+
+            Dictionary<string, object> bShare = pf != null && pf.ContainsKey("band_share") ? DataHelper.AsDict(pf["band_share"]) : null;
+            List<string> shareParts = new List<string>();
+            if (bShare != null)
+            {
+                foreach (KeyValuePair<string, object> kv in bShare)
+                {
+                    double sv = DataHelper.Dbl(kv.Value, 0);
+                    if (sv >= 0.05) shareParts.Add(kv.Key + " " + Math.Round(sv * 100) + "%");
+                }
+            }
+            titleCol.Children.Add(new TextBlock
+            {
+                Text = "素体优势距离权重分布：" + string.Join(" · ", shareParts.ToArray()) + "（eTTK 计入开镜、弹道、脱靶、控速点射与换弹，越低越快）",
+                FontSize = 12,
+                Foreground = TextMuted,
+                Margin = new Thickness(0, 3, 0, 0)
+            });
+            DockPanel.SetDock(titleCol, Dock.Left);
+            head.Children.Add(titleCol);
+            _rightContent.Children.Add(head);
+
+            // KPI Strip
+            UniformGrid kpiGrid = new UniformGrid { Columns = 4, Margin = new Thickness(0, 0, 0, 12) };
+            kpiGrid.Children.Add(MakeKpiBox("原厂加权 eTTK", Math.Round(DataHelper.DblKey(y, "s0", 0)) + " ms", TextMain, new Thickness(0, 0, 8, 0)));
+            kpiGrid.Children.Add(MakeKpiBox("满配加权 eTTK", Math.Round(DataHelper.DblKey(y, "s1", 0)) + " ms", GoodGreen, new Thickness(0, 0, 8, 0)));
+            kpiGrid.Children.Add(MakeKpiBox("实战提速幅度", "+" + DataHelper.DblKey(y, "g", 0).ToString("0.0") + "%", GoodGreen, new Thickness(0, 0, 8, 0)));
+            kpiGrid.Children.Add(MakeKpiBox("满配占用预算", DataHelper.IntKey(y, "cost", 0) + " / " + DataHelper.IntKey(y, "bud", 90) + " 点", AccentOrange, new Thickness(0)));
+            _rightContent.Children.Add(kpiGrid);
+
+            // Key Distances eTTK Curve Cards
+            Dictionary<string, object> yMeta = _root.ContainsKey("yield_meta") ? DataHelper.AsDict(_root["yield_meta"]) : null;
+            IList dists = yMeta != null && yMeta.ContainsKey("d") ? DataHelper.AsList(yMeta["d"]) : null;
+            IList c0 = DataHelper.AsList(y["c0"]);
+            IList c1 = DataHelper.AsList(y["c1"]);
+            if (dists != null && c0 != null && c1 != null)
+            {
+                _rightContent.Children.Add(MakeSectionHeader("关键交战距离 eTTK 对比（原厂 → 满配，单位 ms）"));
+                int[] pickDists = new int[] { 10, 20, 30, 50, 75 };
+                UniformGrid dGrid = new UniformGrid { Columns = 5, Margin = new Thickness(0, 0, 0, 14) };
+                for (int pIdx = 0; pIdx < pickDists.Length; pIdx++)
+                {
+                    int targetD = pickDists[pIdx];
+                    int found = -1;
+                    for (int i = 0; i < dists.Count; i++)
+                    {
+                        if ((int)Math.Round(DataHelper.Dbl(dists[i], -1)) == targetD) { found = i; break; }
+                    }
+                    Border dBox = MakeInnerCard(new Thickness(0, 0, pIdx < 4 ? 8 : 0, 0));
+                    if (found >= 0 && found < c0.Count && found < c1.Count)
+                    {
+                        int v0 = (int)Math.Round(DataHelper.Dbl(c0[found], 0));
+                        int v1 = (int)Math.Round(DataHelper.Dbl(c1[found], 0));
+                        StackPanel sp = new StackPanel();
+                        sp.Children.Add(new TextBlock { Text = targetD + " m", FontSize = 11, Foreground = TextMuted });
+                        sp.Children.Add(new TextBlock
+                        {
+                            Text = v0 + " → " + v1 + " ms",
+                            FontWeight = FontWeights.Bold,
+                            FontSize = 13,
+                            Foreground = v1 < v0 ? GoodGreen : TextMain,
+                            Margin = new Thickness(0, 2, 0, 0)
+                        });
+                        dBox.Child = sp;
+                    }
+                    dGrid.Children.Add(dBox);
+                }
+                _rightContent.Children.Add(dGrid);
+            }
+
+            // Playstyle Switcher + Best Build Yield Table
+            IList roles = y.ContainsKey("ro") ? DataHelper.AsList(y["ro"]) : null;
+            IList activeRole = (roles != null && _yieldRoleIdx >= 0 && _yieldRoleIdx < roles.Count) ? DataHelper.AsList(roles[_yieldRoleIdx]) : null;
+
+            StackPanel roleBar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 10) };
+            roleBar.Children.Add(new TextBlock { Text = "打法流派切换：", FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+            Button defRoleBtn = MakeActionButton("按优势距离（推荐）", activeRole == null ? AccentOrange : BgCard2, activeRole == null ? Brushes.White : TextMain, new Thickness(0, 0, 6, 0));
+            defRoleBtn.Click += delegate { _yieldRoleIdx = -1; RenderWorkspace(); };
+            roleBar.Children.Add(defRoleBtn);
+
+            if (roles != null)
+            {
+                for (int rIdx = 0; rIdx < roles.Count; rIdx++)
+                {
+                    IList rArr = DataHelper.AsList(roles[rIdx]);
+                    if (rArr == null || rArr.Count < 5) continue;
+                    int capIdx = rIdx;
+                    bool on = _yieldRoleIdx == rIdx;
+                    Button rb = MakeActionButton(Convert.ToString(rArr[0]), on ? AccentOrange : BgCard2, on ? Brushes.White : TextMain, new Thickness(0, 0, 6, 0));
+                    rb.Click += delegate { _yieldRoleIdx = capIdx; RenderWorkspace(); };
+                    roleBar.Children.Add(rb);
+                }
+            }
+            _rightContent.Children.Add(roleBar);
+
+            string buildHeader = activeRole != null
+                ? string.Format("流派配装【{0}】 — 该距离段 eTTK {1:0} → {2:0} ms（快 {3:0.0}%） · {4:0}/{5:0} 点",
+                    Convert.ToString(activeRole[0]), DataHelper.Dbl(activeRole[2], 0), DataHelper.Dbl(activeRole[1], 0),
+                    DataHelper.Dbl(activeRole[3], 0), DataHelper.Dbl(activeRole[4], 0), DataHelper.DblKey(y, "bud", 90))
+                : "满配方案与单件贡献（贡献 ms = 换回原厂会慢多少毫秒；稳 = 弱/中/强三档压枪均入选）";
+            _rightContent.Children.Add(MakeSectionHeader(buildHeader));
+
+            Dictionary<string, object> ctMap = y.ContainsKey("ct") ? DataHelper.AsDict(y["ct"]) : null;
+            IList items = activeRole != null ? DataHelper.AsList(activeRole[5]) : DataHelper.AsList(y["it"]);
+            if (items != null)
+            {
+                _rightContent.Children.Add(MakeYieldRow("槽位", "配件名称", "点数", "贡献 (ms)", "收益率 (ms/点)", "稳定性", true, false));
+                foreach (object itObj in items)
+                {
+                    IList it = DataHelper.AsList(itObj);
+                    if (it == null || it.Count < 4) continue;
+                    string slotCn = Convert.ToString(it[0]);
+                    string attCn = Convert.ToString(it[1]);
+                    string costStr = DataHelper.Dbl(it[2], 0).ToString("0");
+                    bool isStock = DataHelper.Dbl(it[3], 0) != 0;
+                    string msStr = "—";
+                    string perPtStr = "—";
+                    string stabStr = isStock ? "原厂" : "";
+                    if (activeRole == null && it.Count >= 6)
+                    {
+                        bool isStable = DataHelper.Dbl(it[4], 0) != 0;
+                        string slotId = Convert.ToString(it[5]);
+                        stabStr = isStock ? "原厂" : (isStable ? "稳" : "看打法");
+                        if (ctMap != null && ctMap.ContainsKey(slotId))
+                        {
+                            IList ct = DataHelper.AsList(ctMap[slotId]);
+                            if (ct != null && ct.Count >= 2)
+                            {
+                                msStr = ct[0] != null ? DataHelper.Dbl(ct[0], 0).ToString("0") : "—";
+                                perPtStr = ct[1] != null ? DataHelper.Dbl(ct[1], 0).ToString("0.0") : "—";
+                            }
+                        }
+                    }
+                    _rightContent.Children.Add(MakeYieldRow(slotCn, attCn, costStr, msStr, perPtStr, stabStr, false, false));
+                }
+            }
+
+            // Upgrade Path
+            IList path = y.ContainsKey("path") ? DataHelper.AsList(y["path"]) : null;
+            _rightContent.Children.Add(MakeSectionHeader("未满级前按交换收益率升级顺序（先白嫖 0 成本替换，再按 ms/点 从高到低装）"));
+            if (path != null && path.Count > 0)
+            {
+                for (int i = 0; i < path.Count; i++)
+                {
+                    IList p = DataHelper.AsList(path[i]);
+                    if (p == null || p.Count < 6) continue;
+                    double dCost = DataHelper.Dbl(p[2], 0);
+                    double gainMs = DataHelper.Dbl(p[3], 0);
+                    string yTxt = p[4] == null ? "免费替换" : (DataHelper.Dbl(p[4], 0).ToString("0.0") + " ms/点");
+                    string dCostTxt = (dCost > 0 ? "+" : "") + dCost.ToString("0") + "点";
+                    Border pCard = MakeInnerCard(new Thickness(0, 0, 0, 5));
+                    DockPanel dp = new DockPanel();
+                    TextBlock rTb = new TextBlock { Text = "-" + gainMs.ToString("0") + " ms  (" + yTxt + ")", Foreground = GoodGreen, FontWeight = FontWeights.Bold };
+                    DockPanel.SetDock(rTb, Dock.Right);
+                    dp.Children.Add(rTb);
+                    dp.Children.Add(new TextBlock
+                    {
+                        Text = string.Format("#{0}  {1} → {2}  （{3} · 累计 {4:0} 点）", i + 1, Convert.ToString(p[0]), Convert.ToString(p[1]), dCostTxt, DataHelper.Dbl(p[5], 0)),
+                        FontWeight = FontWeights.SemiBold
+                    });
+                    pCard.Child = dp;
+                    _rightContent.Children.Add(pCard);
+                }
+            }
+            else
+            {
+                _rightContent.Children.Add(MakeInnerCardWithText("原厂配件在优势距离上已达最优。", TextMuted));
+            }
+
+            // Magazine Trade-offs
+            IList mags = y.ContainsKey("mg") ? DataHelper.AsList(y["mg"]) : null;
+            if (mags != null && mags.Count > 1)
+            {
+                _rightContent.Children.Add(MakeSectionHeader("弹匣取舍对比表（中远距持续交战大弹匣占优 · 负面偏大指开镜慢>0.05s或换弹慢>25%）"));
+                _rightContent.Children.Add(MakeMagRow("弹匣名称", "容量", "开镜", "换弹", "近", "中近", "中", "远", "状态说明", true, false));
+
+                string[] bKeys = new string[] { "近", "中近", "中", "远" };
+                int[] bestVals = new int[] { int.MaxValue, int.MaxValue, int.MaxValue, int.MaxValue };
+                foreach (object mObj in mags)
+                {
+                    IList m = DataHelper.AsList(mObj);
+                    Dictionary<string, object> bm = (m != null && m.Count >= 5) ? DataHelper.AsDict(m[4]) : null;
+                    if (bm == null) continue;
+                    for (int bi = 0; bi < 4; bi++)
+                    {
+                        if (bm.ContainsKey(bKeys[bi]) && bm[bKeys[bi]] != null)
+                        {
+                            int v = DataHelper.IntKey(bm, bKeys[bi], int.MaxValue);
+                            if (v < bestVals[bi]) bestVals[bi] = v;
+                        }
+                    }
+                }
+
+                foreach (object mObj in mags)
+                {
+                    IList m = DataHelper.AsList(mObj);
+                    if (m == null || m.Count < 9) continue;
+                    Dictionary<string, object> bm = DataHelper.AsDict(m[4]);
+                    bool chosen = DataHelper.Dbl(m[5], 0) != 0;
+                    bool stock = DataHelper.Dbl(m[6], 0) != 0;
+                    bool heavy = DataHelper.Dbl(m[7], 0) != 0;
+                    bool fits = DataHelper.Dbl(m[8], 0) != 0;
+                    List<string> tags = new List<string>();
+                    if (chosen) tags.Add("满配选择");
+                    if (stock) tags.Add("原厂");
+                    if (heavy) tags.Add("⚠负面偏大");
+                    if (!fits) tags.Add("超预算");
+
+                    string[] cells = new string[4];
+                    bool[] hi = new bool[4];
+                    for (int bi = 0; bi < 4; bi++)
+                    {
+                        if (bm != null && bm.ContainsKey(bKeys[bi]) && bm[bKeys[bi]] != null)
+                        {
+                            int v = DataHelper.IntKey(bm, bKeys[bi], 0);
+                            cells[bi] = v.ToString();
+                            hi[bi] = (v == bestVals[bi]);
+                        }
+                        else
+                        {
+                            cells[bi] = "—";
+                        }
+                    }
+
+                    _rightContent.Children.Add(MakeMagRow(
+                        Convert.ToString(m[0]),
+                        Convert.ToString(m[1]),
+                        DataHelper.Dbl(m[2], 0).ToString("0.00") + "s",
+                        DataHelper.Dbl(m[3], 0).ToString("0.00") + "s",
+                        cells[0], cells[1], cells[2], cells[3],
+                        string.Join(" · ", tags.ToArray()),
+                        false, chosen, hi));
+                }
+            }
+
+            // Free / Traps
+            IList freeList = y.ContainsKey("free") ? DataHelper.AsList(y["free"]) : null;
+            if (freeList != null && freeList.Count > 0)
+            {
+                List<string> fp = new List<string>();
+                foreach (object fObj in freeList)
+                {
+                    IList f = DataHelper.AsList(fObj);
+                    if (f != null && f.Count >= 4)
+                        fp.Add(Convert.ToString(f[0]) + "→" + Convert.ToString(f[1]) + "(" + DataHelper.Dbl(f[3], 0).ToString("0") + "ms)");
+                }
+                Border fb = MakeInnerCardWithText("✓ 0 成本免费提速：" + string.Join("、", fp.ToArray()), GoodGreen);
+                fb.Margin = new Thickness(0, 8, 0, 0);
+                _rightContent.Children.Add(fb);
+            }
+
+            IList badList = y.ContainsKey("bad") ? DataHelper.AsList(y["bad"]) : null;
+            if (badList != null && badList.Count > 0)
+            {
+                List<string> bp = new List<string>();
+                foreach (object bObj in badList)
+                {
+                    IList b = DataHelper.AsList(bObj);
+                    if (b != null && b.Count >= 4)
+                        bp.Add(Convert.ToString(b[1]) + "(+" + DataHelper.Dbl(b[3], 0).ToString("0") + "ms)");
+                }
+                Border bb = MakeInnerCardWithText("⚠ 避坑警示（加点反而拖慢 eTTK）：" + string.Join("、", bp.ToArray()), BadRed);
+                bb.Margin = new Thickness(0, 6, 0, 0);
+                _rightContent.Children.Add(bb);
+            }
+        }
+
+        private void RenderGlobalStrategyGuide()
+        {
+            Dictionary<string, object> ins = _root.ContainsKey("yield_insights") ? DataHelper.AsDict(_root["yield_insights"]) : null;
+            if (ins == null)
+            {
+                _rightContent.Children.Add(MakeInnerCardWithText("未找到全局策略洞察数据。", TextMuted));
+                return;
+            }
+
+            _rightContent.Children.Add(MakeSectionHeader("一、配枪逻辑与各枪种 100 点预算分配规律（基于全 69 把武器满配统计）"));
+            IList alloc = ins.ContainsKey("alloc") ? DataHelper.AsList(ins["alloc"]) : null;
+            if (alloc != null)
+            {
+                foreach (object aObj in alloc)
+                {
+                    Dictionary<string, object> a = DataHelper.AsDict(aObj);
+                    if (a == null) continue;
+                    IList parts = DataHelper.AsList(a["parts"]);
+                    List<string> pTxt = new List<string>();
+                    if (parts != null)
+                    {
+                        for (int i = 0; i < Math.Min(4, parts.Count); i++)
+                        {
+                            IList pr = DataHelper.AsList(parts[i]);
+                            if (pr != null && pr.Count >= 2)
+                                pTxt.Add(Convert.ToString(pr[0]) + " " + DataHelper.Dbl(pr[1], 0).ToString("0") + "点");
+                        }
+                    }
+                    double unused = DataHelper.DblKey(a, "unused", 0);
+                    string rem = unused >= 3 ? ("  |  平均剩余 " + unused.ToString("0") + " 点（无需强凑负面件）") : "";
+                    Border card = MakeInnerCard(new Thickness(0, 0, 0, 5));
+                    DockPanel dp = new DockPanel();
+                    TextBlock rTb = new TextBlock { Text = string.Join(" · ", pTxt.ToArray()) + rem, Foreground = TextMuted, FontSize = 12 };
+                    DockPanel.SetDock(rTb, Dock.Right);
+                    dp.Children.Add(rTb);
+                    dp.Children.Add(new TextBlock
+                    {
+                        Text = DataHelper.Str(a, "cls_name", "") + " (" + DataHelper.IntKey(a, "n", 0) + "把 · 预留瞄具 " + DataHelper.DblKey(a, "reserved", 10).ToString("0") + "点)",
+                        FontWeight = FontWeights.Bold
+                    });
+                    card.Child = dp;
+                    _rightContent.Children.Add(card);
+                }
+            }
+
+            Dictionary<string, object> types = ins.ContainsKey("types") ? DataHelper.AsDict(ins["types"]) : null;
+            Dictionary<string, object> dim = ins.ContainsKey("dim") ? DataHelper.AsDict(ins["dim"]) : null;
+            if (types != null)
+            {
+                _rightContent.Children.Add(MakeSectionHeader("二、单件交换收益率最高的配件类型（全自动武器平均 ms/点）"));
+                IList topT = DataHelper.AsList(types["top"]);
+                if (topT != null)
+                {
+                    UniformGrid tg = new UniformGrid { Columns = 2, Margin = new Thickness(0, 0, 0, 8) };
+                    for (int i = 0; i < Math.Min(8, topT.Count); i++)
+                    {
+                        IList row = DataHelper.AsList(topT[i]);
+                        IList kPair = (row != null && row.Count >= 3) ? DataHelper.AsList(row[0]) : null;
+                        if (kPair == null || kPair.Count < 2) continue;
+                        Border box = MakeInnerCard(new Thickness(0, 0, i % 2 == 0 ? 8 : 0, 5));
+                        DockPanel dp = new DockPanel();
+                        TextBlock val = new TextBlock { Text = DataHelper.Dbl(row[1], 0).ToString("0.1") + " ms/点", Foreground = GoodGreen, FontWeight = FontWeights.Bold };
+                        DockPanel.SetDock(val, Dock.Right);
+                        dp.Children.Add(val);
+                        dp.Children.Add(new TextBlock { Text = "#" + (i + 1) + "  " + Convert.ToString(kPair[0]) + " · " + Convert.ToString(kPair[1]) + "（覆盖 " + Convert.ToString(row[2]) + " 项）" });
+                        box.Child = dp;
+                        tg.Children.Add(box);
+                    }
+                    _rightContent.Children.Add(tg);
+                }
+                if (dim != null)
+                {
+                    _rightContent.Children.Add(MakeInnerCardWithText(
+                        string.Format("边际递减规律：0 成本同价替换即可拿到总提速的 {0}%；花掉 25% 新增预算拿 {1}%；花掉一半预算即可拿到 {2}%！未满级前优先装握把与免费制退器即可。",
+                            DataHelper.IntKey(dim, "0", 26), DataHelper.IntKey(dim, "25", 49), DataHelper.IntKey(dim, "50", 71)),
+                        WarnAmber));
+                }
+            }
+
+            Dictionary<string, object> facts = ins.ContainsKey("facts") ? DataHelper.AsDict(ins["facts"]) : null;
+            if (facts != null && facts.Count > 0)
+            {
+                _rightContent.Children.Add(MakeSectionHeader("三、实战使用方法：纯腰射、移动开镜还是跳射？（全自动武器解包最小散布角中位数）"));
+                double adsS = DataHelper.DblKey(facts, "ads_stand", 0.05);
+                double adsM = DataHelper.DblKey(facts, "ads_move", 0.35);
+                double adsJ = DataHelper.DblKey(facts, "ads_jump", 0.60);
+                double hipS = DataHelper.DblKey(facts, "hip_stand", 2.43);
+                double hipC = DataHelper.DblKey(facts, "hip_crouch", 1.82);
+                double hipJ = DataHelper.DblKey(facts, "hip_jump", 4.26);
+
+                UniformGrid fg = new UniformGrid { Columns = 3, Margin = new Thickness(0, 0, 0, 8) };
+                fg.Children.Add(MakeKpiBox("开镜：站定 → 移动 → 跳跃",
+                    string.Format("{0:0.00}° → {1:0.00}° ({2:0}×) → {3:0.00}° ({4:0}×)", adsS, adsM, adsM / Math.Max(0.01, adsS), adsJ, adsJ / Math.Max(0.01, adsS)),
+                    WarnAmber, new Thickness(0, 0, 8, 0)));
+                fg.Children.Add(MakeKpiBox("腰射：站定 → 蹲下 → 跳跃",
+                    string.Format("{0:0.00}° → {1:0.00}° (-25%) → {2:0.00}° (+75%)", hipS, hipC, hipJ),
+                    GoodGreen, new Thickness(0, 0, 8, 0)));
+                fg.Children.Add(MakeKpiBox("距离分段标准操作", "0–10m 腰射横移 | 10–40m 急停开镜 | 40m+ 点射", AccentOrange, new Thickness(0)));
+                _rightContent.Children.Add(fg);
+            }
+
+            _rightContent.Children.Add(MakeSectionHeader("四、各枪种地形选择与交战法则"));
+            string[,] guideRows = new string[,]
+            {
+                { "突击步枪 / 卡宾枪", "街区、据点外围掩体线、巷战推进；占掩体在 15–60m 核心区急停开镜，40m 外改 0.18s 控速点射；忌贴脸硬拼霰弹/冲锋枪。" },
+                { "冲锋枪 / 霰弹枪", "室内、隧道、窄巷与拐角；绕侧翼抢先手，10m 内纯腰射配合横移/滑蹲（省掉 200ms+ 开镜），打完立刻换位；严禁跳射与长直道对枪。" },
+                { "轻机枪", "长廊尽头、高台窗口与防守据点；提前架枪封锁通道，利用大弹链把交战拖入对手换弹空档；忌无准备冲点。" },
+                { "射手步枪 / 狙击枪", "二线高点与远端侧翼；射手步枪控速单点切勿按满射速，栓狙卡准胸口一枪死甜区并必装 DLC 直拉枪栓，开数枪即换位。" }
+            };
+            for (int gi = 0; gi < guideRows.GetLength(0); gi++)
+            {
+                Border gCard = MakeInnerCard(new Thickness(0, 0, 0, 5));
+                StackPanel sp = new StackPanel();
+                sp.Children.Add(new TextBlock { Text = guideRows[gi, 0], FontWeight = FontWeights.Bold, Foreground = AccentOrange });
+                sp.Children.Add(new TextBlock { Text = guideRows[gi, 1], Foreground = TextMain, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
+                gCard.Child = sp;
+                _rightContent.Children.Add(gCard);
+            }
+        }
+
+        private static Border MakeKpiBox(string label, string val, Brush valBrush, Thickness margin)
+        {
+            Border b = MakeInnerCard(margin);
+            StackPanel sp = new StackPanel();
+            sp.Children.Add(new TextBlock { Text = label, FontSize = 11, Foreground = TextMuted });
+            sp.Children.Add(new TextBlock { Text = val, FontSize = 15, FontWeight = FontWeights.Bold, Foreground = valBrush, Margin = new Thickness(0, 3, 0, 0), TextWrapping = TextWrapping.Wrap });
+            b.Child = sp;
+            return b;
+        }
+
+        private static Border MakeInnerCardWithText(string text, Brush fg)
+        {
+            Border b = MakeInnerCard(new Thickness(0, 0, 0, 6));
+            b.Child = new TextBlock { Text = text, Foreground = fg, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+            return b;
+        }
+
+        private static Border MakeYieldRow(string c0, string c1, string c2, string c3, string c4, string c5, bool header, bool highlight)
+        {
+            Border row = new Border
+            {
+                Background = header ? BgCard2 : (highlight ? BgCard2 : BgDark),
+                BorderBrush = BorderSubtle,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(10, 6, 10, 6),
+                Margin = new Thickness(0, 0, 0, 4)
+            };
+            Grid g = new Grid();
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(95) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(65) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(85) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(105) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(80) });
+
+            string[] vals = new string[] { c0, c1, c2, c3, c4, c5 };
+            for (int i = 0; i < 6; i++)
+            {
+                Brush fg = header ? TextMuted : TextMain;
+                if (!header && i == 4 && c4 != "—") fg = GoodGreen;
+                if (!header && i == 5) fg = c5 == "稳" ? GoodGreen : (c5 == "看打法" ? WarnAmber : TextMuted);
+                TextBlock tb = new TextBlock
+                {
+                    Text = vals[i],
+                    Foreground = fg,
+                    FontSize = 12,
+                    FontWeight = (header || i == 1 || i == 4) ? FontWeights.Bold : FontWeights.Normal
+                };
+                Grid.SetColumn(tb, i);
+                g.Children.Add(tb);
+            }
+            row.Child = g;
+            return row;
+        }
+
+        private static Border MakeMagRow(string name, string cap, string ads, string rel, string b0, string b1, string b2, string b3, string note, bool header, bool chosen, bool[] hi = null)
+        {
+            Border row = new Border
+            {
+                Background = header ? BgCard2 : (chosen ? BgCard2 : BgDark),
+                BorderBrush = chosen ? AccentOrange : BorderSubtle,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(8, 5, 8, 5),
+                Margin = new Thickness(0, 0, 0, 4)
+            };
+            Grid g = new Grid();
+            int[] widths = new int[] { 135, 48, 56, 56, 54, 54, 54, 58 };
+            for (int i = 0; i < widths.Length; i++)
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(widths[i]) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            string[] vals = new string[] { name, cap, ads, rel, b0, b1, b2, b3, note };
+            for (int i = 0; i < vals.Length; i++)
+            {
+                bool isFastest = (!header && hi != null && i >= 4 && i <= 7 && hi[i - 4]);
+                Brush fg = header ? TextMuted : (isFastest ? GoodGreen : (i == 8 && note.Contains("负面") ? BadRed : TextMain));
+                TextBlock tb = new TextBlock
+                {
+                    Text = vals[i],
+                    Foreground = fg,
+                    FontSize = 12,
+                    FontWeight = (header || i == 0 || isFastest) ? FontWeights.Bold : FontWeights.Normal,
+                    TextTrimming = TextTrimming.CharacterEllipsis
+                };
+                Grid.SetColumn(tb, i);
+                g.Children.Add(tb);
+            }
+            row.Child = g;
+            return row;
         }
 
         // UI Helpers

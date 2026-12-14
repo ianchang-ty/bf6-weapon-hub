@@ -1,14 +1,20 @@
 """
-Packs raw BF6 weapon export JSON files into:
+Packs BF6 weapon export & swap-yield analysis JSON files into:
 1. data/mobile_data.json & mobile-pwa/data.js (compact read-only package for mobile PWA & Android APK)
-2. data/desktop_bundle.json.gz (full gunsmith + precomputed analysis bundle for Windows desktop .exe)
+2. data/desktop_bundle.json.gz (full gunsmith + precomputed analysis + swap-yield bundle for Windows desktop .exe)
 
 Usage:
-  python tools/pack_data.py <path-to-raw-export-dir>
+  python tools/pack_data.py [raw-export-dir] [yield-json-path]
+  (Defaults to the latest snapshot under data/raw/bf6/ and matching data/yield/bf6/<build>.json)
 """
-import gzip, json, os, sys
+import gzip
+import json
+import os
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
 
 USED_T_KEYS = {
     'UnzoomedMinAnglesArrayIndex', 'MovingZoomedMinAnglesArrayIndex',
@@ -28,13 +34,93 @@ USED_T_KEYS = {
     'Recoil.Zoomed.RecoilDuration', 'Recoil.Zoomed.RecoilDecreaseFactor',
 }
 
-def main():
-    if len(sys.argv) < 2:
-        print("Usage: python tools/pack_data.py <raw-data-directory>")
-        sys.exit(1)
-    src = os.path.abspath(sys.argv[1])
-    full = json.load(open(os.path.join(src, 'full_data.json'), encoding='utf-8'))
+
+def _latest_raw_dir():
+    base = os.path.join(ROOT, 'data', 'raw', 'bf6')
+    if not os.path.isdir(base):
+        sys.exit('No snapshot under data/raw/bf6/; run: python -m lab fetch bf6')
+    snaps = sorted(x for x in os.listdir(base) if os.path.isdir(os.path.join(base, x)))
+    if not snaps:
+        sys.exit('No snapshot under data/raw/bf6/; run: python -m lab fetch bf6')
+    return os.path.join(base, snaps[-1])
+
+
+def _slim_yield_weapon(yw):
+    sw = yw.get('swaps', [])
+    free = [s for s in sw if s['kind'] == 'free'][:5]
+    buy = sorted([s for s in sw if s['kind'] == 'buy' and s.get('yield')], key=lambda s: -s['yield'])[:6]
+    bad = sorted([s for s in sw if s['kind'] == 'bad' and s['d_cost'] > 0], key=lambda s: -s['d_ms'])[:4]
+    pick = lambda s: [s['slot_name'], s['name'], s['d_cost'], s['d_ms'], s['yield']]
+    return {
+        'pf': yw['profile'],
+        's0': yw['stock']['score'],
+        's1': yw['best']['score'],
+        'g': yw['best']['gain_pct'],
+        'c0': yw['stock']['curve'],
+        'c1': yw['best']['curve'],
+        'cost': yw['best']['cost'],
+        'bud': yw['budget'] - yw['reserved'],
+        'fx': [[f['name'], f['cost']] for f in yw.get('fixed', [])],
+        'it': [
+            [i['slot_name'], i['name'], i['cost'], 1 if i.get('stock') else 0, 1 if i.get('stable') else 0, i['slot']]
+            for i in yw['best']['items']
+        ],
+        'ct': {c['slot']: [c['ms'], c['per_pt']] for c in yw.get('contribution', [])},
+        'path': [
+            [p['slot_name'], p['name'], p['d_cost'], p['gain_ms'], p['yield'], p['total_cost']]
+            for p in yw.get('path', [])
+        ],
+        'mg': [
+            [
+                m['name'], m['mag'], m['ads'], m['reload'], m['band_ms'],
+                1 if m.get('chosen') else 0, 1 if m.get('stock') else 0,
+                1 if m.get('heavy') else 0, 1 if m.get('fits') else 0
+            ]
+            for m in yw.get('mags', [])
+        ],
+        'free': [pick(s) for s in free],
+        'buy': [pick(s) for s in buy],
+        'bad': [pick(s) for s in bad],
+        'ro': [
+            [
+                r['name'], r['score'], r['stock_score'], r['gain_pct'], r['cost'],
+                [[i['slot_name'], i['name'], i['cost'], 1 if i.get('stock') else 0] for i in r['items']],
+                r['bands']
+            ]
+            for r in yw.get('roles', [])
+        ],
+        'q': yw.get('qualitative', []),
+    }
+
+
+def pack(raw_dir=None, yield_path=None):
+    src = os.path.abspath(raw_dir) if raw_dir else _latest_raw_dir()
+    full_path = os.path.join(src, 'full_data.json')
+    if not os.path.exists(full_path):
+        sys.exit('Missing full_data.json in snapshot; run: python -m lab guide bf6')
+    full = json.load(open(full_path, encoding='utf-8'))
     tables = json.load(open(os.path.join(src, 'tables.json'), encoding='utf-8'))['tables']
+
+    build = full['meta']['build']
+    yp = os.path.abspath(yield_path) if yield_path else os.path.join(ROOT, 'data', 'yield', 'bf6', f'{build}.json')
+    yield_by_key = {}
+    yield_meta = None
+    yield_insights = None
+    if os.path.exists(yp):
+        from lab.report import insights
+        yres = json.load(open(yp, encoding='utf-8'))
+        for yw in yres.get('weapons', []):
+            yield_by_key[yw['key']] = _slim_yield_weapon(yw)
+        ym = yres['meta']
+        yield_meta = {
+            'd': ym['distances'],
+            'prior': ym['prior'],
+            'bands': ym['bands'],
+            'skill': ym['combat']['skill'],
+            'radius': ym['combat']['target_radius_m'],
+            'ref': yres.get('class_ref', {}),
+        }
+        yield_insights = insights.build(yres)
 
     os.makedirs(os.path.join(ROOT, 'data'), exist_ok=True)
     os.makedirs(os.path.join(ROOT, 'mobile-pwa'), exist_ok=True)
@@ -53,7 +139,7 @@ def main():
                 'pr': bd.get('prio', []),
                 'dg': bd.get('downgrades', [])
             }
-        mobile_weapons.append({
+        entry = {
             'key': k,
             'name': w['name'],
             'en': w['en'],
@@ -72,10 +158,17 @@ def main():
             'ammo_cmp': w.get('ammo_cmp'),
             'notes': w.get('notes', []),
             'meta': cm,
-            'builds': bds
-        })
+            'builds': bds,
+        }
+        if k in yield_by_key:
+            entry['yield'] = yield_by_key[k]
+        mobile_weapons.append(entry)
 
     mobile_payload = {'meta': full['meta'], 'weapons': mobile_weapons}
+    if yield_meta is not None:
+        mobile_payload['yield_meta'] = yield_meta
+        mobile_payload['yield_insights'] = yield_insights
+
     mobile_json_str = json.dumps(mobile_payload, ensure_ascii=False, separators=(',', ':'))
     open(os.path.join(ROOT, 'data', 'mobile_data.json'), 'w', encoding='utf-8').write(mobile_json_str)
     open(os.path.join(ROOT, 'mobile-pwa', 'data.js'), 'w', encoding='utf-8').write(
@@ -129,15 +222,28 @@ def main():
         'meta': full['meta'],
         'tables': tables,
         'weapons': mobile_weapons,
-        'gunsmith': raw_weapons
+        'gunsmith': raw_weapons,
     }
+    if yield_meta is not None:
+        desktop_payload['yield_meta'] = yield_meta
+        desktop_payload['yield_insights'] = yield_insights
+
     desktop_bytes = json.dumps(desktop_payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     gz_path = os.path.join(ROOT, 'data', 'desktop_bundle.json.gz')
     with gzip.GzipFile(gz_path, 'wb', mtime=0) as gz:
         gz.write(desktop_bytes)
 
-    print(f"mobile_data.json: {len(mobile_json_str):,} chars")
-    print(f"desktop raw JSON: {len(desktop_bytes):,} bytes -> gzipped: {os.path.getsize(gz_path):,} bytes")
+    rel_mobile = os.path.relpath(os.path.join(ROOT, 'data', 'mobile_data.json'), ROOT).replace('\\', '/')
+    rel_gz = os.path.relpath(gz_path, ROOT).replace('\\', '/')
+    print(f"{rel_mobile}: {len(mobile_json_str):,} chars (build {build}, yield={len(yield_by_key)} weapons)")
+    print(f"{rel_gz}: {len(desktop_bytes):,} bytes -> gzipped: {os.path.getsize(gz_path):,} bytes")
+
+
+def main():
+    raw_dir = sys.argv[1] if len(sys.argv) > 1 else None
+    yield_path = sys.argv[2] if len(sys.argv) > 2 else None
+    pack(raw_dir, yield_path)
+
 
 if __name__ == '__main__':
     main()
