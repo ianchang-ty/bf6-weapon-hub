@@ -30,10 +30,15 @@ jobs:
       - name: Run Swap-Yield Engine Unit Tests
         run: python3 -m unittest discover -s tests
 
-      - name: Stage Mobile PWA & Latest Widescreen Yield Hall
+      - name: Stage Mobile PWA, Latest Yield Hall & Historical Archives
         run: |
-          mkdir -p _site
+          mkdir -p _site/archive
           cp -r mobile-pwa/. _site/
+          for HALL in docs/reports/bf6/*/hall.html; do
+            BUILD=$(basename "$(dirname "$HALL")")
+            mkdir -p "_site/archive/${BUILD}"
+            cp "$HALL" "_site/archive/${BUILD}/hall.html"
+          done
           LATEST_HALL=$(ls -1 docs/reports/bf6/*/hall.html | sort | tail -n 1)
           echo "Publishing Yield Hall from: ${LATEST_HALL}"
           cp "$LATEST_HALL" _site/hall.html

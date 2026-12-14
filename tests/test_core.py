@@ -132,6 +132,50 @@ class BundleIntegrityTests(unittest.TestCase):
             self.assertIsNone(re.search(r'\bstyle\s*=\s*["\']', txt), f"CSP inline style found in {fname}")
             self.assertIsNone(re.search(r'\bonclick\s*=', txt), f"CSP inline handler found in {fname}")
 
+    def test_docs_links_and_folding(self):
+        import re
+
+        with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
+            readme = f.read()
+        for url in (
+            "https://ianchang-ty.github.io/bf6-weapon-hub/hall.html",
+            "https://ianchang-ty.github.io/bf6-weapon-hub/",
+            "https://github.com/ianchang-ty/bf6-weapon-hub/releases/latest",
+        ):
+            self.assertIn(url, readme)
+
+        md_files = [os.path.join(ROOT, "README.md"), os.path.join(ROOT, "SECURITY.md")]
+        for dirpath, _, filenames in os.walk(os.path.join(ROOT, "docs")):
+            for fn in filenames:
+                if fn.endswith(".md"):
+                    md_files.append(os.path.join(dirpath, fn))
+
+        link_re = re.compile(r'(?:\]\(|src=["\'])(\.\.?/[^)"\'\s#]+)')
+        fence_re = re.compile(r"```.*?```", re.DOTALL)
+        inline_code_re = re.compile(r"`[^`]*`")
+        for md_path in md_files:
+            with open(md_path, encoding="utf-8") as f:
+                raw = f.read()
+            stripped = inline_code_re.sub("", fence_re.sub("", raw))
+            for m in link_re.finditer(stripped):
+                rel_target = m.group(1)
+                resolved = os.path.normpath(os.path.join(os.path.dirname(md_path), rel_target))
+                self.assertTrue(os.path.exists(resolved), f"Broken relative link {rel_target} in {md_path}")
+            opens = len(re.findall(r"<details\b", stripped))
+            closes = len(re.findall(r"</details>", stripped))
+            self.assertEqual(opens, closes, f"Unbalanced <details> tags in {md_path}")
+
+        for folded_doc in (
+            os.path.join(ROOT, "README.md"),
+            os.path.join(ROOT, "docs", "WEAPON_GUIDE.md"),
+            os.path.join(ROOT, "docs", "reports", "bf6", "README.md"),
+            os.path.join(ROOT, "docs", "reports", "bf6", "20261208_1208", "YIELD_REPORT.md"),
+            os.path.join(ROOT, "docs", "reports", "bf6", "20261208_1208", "PATCH_DIFF.md"),
+        ):
+            with open(folded_doc, encoding="utf-8") as f:
+                txt = f.read()
+            self.assertGreater(txt.count("<details>"), 0, f"Expected folded <details> blocks in {folded_doc}")
+
 
 if __name__ == "__main__":
     unittest.main()

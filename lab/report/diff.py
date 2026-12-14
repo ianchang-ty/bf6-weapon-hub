@@ -179,14 +179,20 @@ def _mods_text(mods) -> str:
     return "、".join(parts)
 
 
-def render(dd: Dict, rd: List[Dict], title: str) -> str:
-    L = [f"# {title} · 版本差异 {dd['old']['date']} → {dd['new']['date']}", ""]
-    L.append(f"> 构建 `{dd['old']['build']}` → `{dd['new']['build']}`。eTTK 越小越好；Δ 为负表示这把枪变强。")
+def render(dd: Dict, rd: List[Dict], title: str, cfg: Dict = None) -> str:
+    pages = ((cfg or {}).get("pages_url") or "").rstrip("/")
+    L = [f"# {title} · 版本差异报告（{dd['old']['date']} → {dd['new']['date']}）", ""]
+    if pages:
+        L.append(f"> 🌐 **快速跳转**：**[打开最新在线宽屏配装大厅]({pages}/hall.html)** ｜ "
+                 f"**[打开手机端速查版]({pages}/)** ｜ [本期完整收益率报告](./YIELD_REPORT.md) ｜ "
+                 f"[历史版本归档](../README.md) ｜ [返回仓库首页](../../../../README.md)")
+        L.append(">")
+    L.append(f"> 构建 `{dd['old']['build']}` → `{dd['new']['build']}`。eTTK 越小越快；**Δ 为负代表增强，Δ 为正代表变慢/削弱**。")
     L.append("")
     moved = [r for r in rd if abs(r["d_best_pct"]) >= 0.5 or r["band_old"] != r["band_new"]]
-    L.append("## 一、结果层：谁变强、谁变弱、毕业配装变没变")
+    L.append("## 一、实战影响：谁变强、谁变弱、毕业配装变没变")
     L.append("")
-    L.append("只列出满配加权 eTTK 变化超过 0.5% 或优势距离变了的武器。分数没变、只是换成了等效配件的情况不算变化。")
+    L.append("仅列出满配加权 eTTK 变化超过 `0.5%` 或优势距离改变的武器（分数不变的同效配件平替不计入）。")
     L.append("")
     if not moved:
         L.append("本次更新没有让任何武器的满配 eTTK 变化超过 1%，毕业配装和优势距离也都没变。")
@@ -211,31 +217,41 @@ def render(dd: Dict, rd: List[Dict], title: str) -> str:
                   if a["change"] in ("新增", "移除"))
     common = {k for k, n in cnt.items() if n >= 5}
     if common:
-        L.append("- 全局：" + "；".join(f"{c}配件「{n}」（{cnt[(n, c)]} 把枪）" for n, c in sorted(common)))
+        L.append("- **全局共性变动**：" + "；".join(f"{c}配件「{n}」（覆盖 {cnt[(n, c)]} 把枪）" for n, c in sorted(common)))
         L.append("")
+    detail_lines: List[str] = []
+    changed_count = 0
     for k, w in dd["weapons"].items():
         atts = [a for a in w["attachments"] if (a["name"], a["change"]) not in common]
         if not (w["base"] or w["raw"] or atts):
             continue
+        changed_count += 1
         w = dict(w, attachments=atts)
-        L.append(f"### {w['name']}")
-        L.append("")
+        detail_lines.append(f"### {w['name']}")
+        detail_lines.append("")
         for c in w["base"]:
-            L.append(f"- 素体·{c['what']}：`{_short(c['old'])}` → `{_short(c['new'])}`")
+            detail_lines.append(f"- 素体·{c['what']}：`{_short(c['old'])}` → `{_short(c['new'])}`")
         if w["raw"]:
             shown = w["raw"][:8]
             for t in shown:
-                L.append(f"- 底层参数 `{MOD_CN.get(t['key'], t['key'])}`：`{_short(t['old'], 40)}` → `{_short(t['new'], 40)}`")
+                detail_lines.append(f"- 底层参数 `{MOD_CN.get(t['key'], t['key'])}`：`{_short(t['old'], 40)}` → `{_short(t['new'], 40)}`")
             if len(w["raw"]) > len(shown):
-                L.append(f"- ……另有 {len(w['raw']) - len(shown)} 项底层参数变动")
+                detail_lines.append(f"- ……另有 {len(w['raw']) - len(shown)} 项底层参数变动")
         for a in w["attachments"][:12]:
             if a["change"] in ("点数",):
-                L.append(f"- 配件·{a['name']}：点数 {a['old']} → {a['new']}")
+                detail_lines.append(f"- 配件·{a['name']}：点数 {a['old']} → {a['new']}")
             elif a["change"] == "效果":
-                L.append(f"- 配件·{a['name']}：{_mods_delta(a['old'], a['new'])}")
+                detail_lines.append(f"- 配件·{a['name']}：{_mods_delta(a['old'], a['new'])}")
             else:
-                L.append(f"- 配件·{a['name']}：{a['change']}")
+                detail_lines.append(f"- 配件·{a['name']}：{a['change']}")
         if len(w["attachments"]) > 12:
-            L.append(f"- ……另有 {len(w['attachments']) - 12} 项配件变动")
+            detail_lines.append(f"- ……另有 {len(w['attachments']) - 12} 项配件变动")
+        detail_lines.append("")
+    if detail_lines:
+        L.append("<details>")
+        L.append(f"<summary>🔍 <b>展开查看逐把武器的底层解包参数与配件词条变动明细（共 {changed_count} 把武器）</b></summary>")
+        L.append("")
+        L.extend(detail_lines)
+        L.append("</details>")
         L.append("")
     return "\n".join(L) + "\n"

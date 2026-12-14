@@ -3,70 +3,77 @@
   <rect x="10" y="8" width="400" height="664" rx="38" fill="#0B0E14" stroke="#263042" stroke-width="3"/>
   <!-- Top Bar -->
   <rect x="13" y="12" width="394" height="58" rx="34" fill="#131822"/>
-  <circle cx="38" cy="44" r="6" fill="#FF6B2B"/>
-  <text x="52" y="49" fill="#F1F5F9" font-size="15" font-weight="800">战地6 · 素体与配装速查</text>
-  <rect x="290" y="34" width="98" height="20" rx="10" fill="#1B2230"/>
-  <text x="339" y="48" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="600">离线零权限</text>
+  <circle cx="34" cy="44" r="6" fill="#FF6B2B"/>
+  <text x="46" y="49" fill="#F1F5F9" font-size="14" font-weight="800">战地6 · 素体与收益率速查</text>
+  <rect x="228" y="34" width="74" height="20" rx="10" fill="#1D2B4A"/>
+  <text x="265" y="48" text-anchor="middle" fill="#6EA0FF" font-size="10" font-weight="700">宽屏大厅 ↗</text>
+  <rect x="308" y="34" width="84" height="20" rx="10" fill="#1B2230"/>
+  <text x="350" y="48" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-weight="600">v2026-12-08</text>
 
   <!-- Bottom Sheet Overlay Preview -->
-  <rect x="13" y="82" width="394" height="528" rx="22" fill="#131822" stroke="#263042"/>
-  <text x="32" y="114" fill="#F1F5F9" font-size="17" font-weight="800">M433 ★</text>
-  <rect x="102" y="99" width="88" height="20" rx="8" fill="#1B2230"/>
-  <text x="146" y="113" text-anchor="middle" fill="#94A3B8" font-size="10">突击步枪 · 全自动</text>
-  <text x="32" y="134" fill="#94A3B8" font-size="11">全能主力型（近/中近/中/远） · 最佳：中近 15–35m T0</text>
-  <line x1="13" y1="146" x2="407" y2="146" stroke="#263042"/>
+  <rect x="13" y="78" width="394" height="532" rx="22" fill="#131822" stroke="#263042"/>
+  <text x="30" y="108" fill="#F1F5F9" font-size="17" font-weight="800">M433 ★</text>
+  <rect x="100" y="93" width="88" height="20" rx="8" fill="#1B2230"/>
+  <text x="144" y="107" text-anchor="middle" fill="#94A3B8" font-size="10">突击步枪 · 全自动</text>
+  <text x="30" y="127" fill="#94A3B8" font-size="10.5">优势：中近（核心 10–60m）· 满配 eTTK 902ms (快 7.7%)</text>
+  <line x1="13" y1="138" x2="407" y2="138" stroke="#263042"/>
 
-  <!-- Archetype Pills -->
-  <rect x="30" y="158" width="112" height="26" rx="13" fill="#FF6B2B"/>
-  <text x="86" y="175" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">中距控枪 (100点)</text>
-  <rect x="150" y="158" width="112" height="26" rx="13" fill="#1B2230" stroke="#263042"/>
-  <text x="206" y="175" text-anchor="middle" fill="#94A3B8" font-size="11">近战机动 (100点)</text>
-  <rect x="270" y="158" width="112" height="26" rx="13" fill="#1B2230" stroke="#263042"/>
-  <text x="326" y="175" text-anchor="middle" fill="#94A3B8" font-size="11">远距激光 (100点)</text>
+  <!-- Mode Switch (v1.1) -->
+  <rect x="28" y="146" width="364" height="30" rx="9" fill="#0B0E14" stroke="#263042"/>
+  <rect x="32" y="149" width="178" height="24" rx="7" fill="#1B2230"/>
+  <text x="121" y="165" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="700">📈 交换收益率 · 弹匣取舍</text>
+  <text x="301" y="165" text-anchor="middle" fill="#94A3B8" font-size="10.5" font-weight="600">📊 面板四维 · 低阶平替</text>
 
-  <!-- Damage Breakpoints -->
-  <text x="30" y="205" fill="#94A3B8" font-size="11" font-weight="700">素体上胸衰减 · 初速 504→788m/s · 弹匣 31→41</text>
-  <rect x="30" y="213" width="174" height="32" rx="8" fill="#0B0E14" stroke="#263042"/>
-  <text x="40" y="233" fill="#94A3B8" font-size="11">0–21m</text>
-  <text x="194" y="233" text-anchor="end" fill="#F1F5F9" font-size="11" font-weight="700">4枪 / 217ms</text>
-  <rect x="214" y="213" width="174" height="32" rx="8" fill="#0B0E14" stroke="#263042"/>
-  <text x="224" y="233" fill="#94A3B8" font-size="11">21–75m</text>
-  <text x="378" y="233" text-anchor="end" fill="#F1F5F9" font-size="11" font-weight="700">5枪 / 289ms</text>
+  <!-- Mini SVG eTTK Chart -->
+  <rect x="28" y="184" width="364" height="92" rx="9" fill="#0B0E14" stroke="#263042"/>
+  <line x1="56" y1="205" x2="378" y2="205" stroke="#263042"/>
+  <line x1="56" y1="232" x2="378" y2="232" stroke="#263042"/>
+  <line x1="56" y1="258" x2="378" y2="258" stroke="#263042"/>
+  <text x="50" y="208" text-anchor="end" fill="#94A3B8" font-size="8.5">2000</text>
+  <text x="50" y="235" text-anchor="end" fill="#94A3B8" font-size="8.5">1000</text>
+  <text x="50" y="261" text-anchor="end" fill="#94A3B8" font-size="8.5">0</text>
+  <polyline points="60,248 115,242 175,233 240,221 310,204 374,193" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <polyline points="60,250 115,246 175,239 240,229 310,214 374,200" fill="none" stroke="#FF6B2B" stroke-width="2.2"/>
+  <text x="64" y="271" fill="#94A3B8" font-size="8.5">橙实线：满配 eTTK   灰虚线：原厂（10m 403→298ms · 50m 1045→893ms）</text>
 
-  <!-- 100pt Build -->
-  <text x="30" y="268" fill="#94A3B8" font-size="11" font-weight="700">100点满级毕业配件（100/100点）</text>
-  <rect x="30" y="276" width="174" height="32" rx="8" fill="#0B0E14" stroke="#263042"/>
-  <text x="40" y="296" fill="#F1F5F9" font-size="11">下挂：经典垂直握把 (35)</text>
-  <rect x="214" y="276" width="174" height="32" rx="8" fill="#0B0E14" stroke="#263042"/>
-  <text x="224" y="296" fill="#F1F5F9" font-size="11">弹匣：40 发弹匣 (25)</text>
-  <rect x="30" y="314" width="174" height="32" rx="8" fill="#0B0E14" stroke="#263042"/>
-  <text x="40" y="334" fill="#F1F5F9" font-size="11">枪口：双孔制退器 (10)</text>
-  <rect x="214" y="314" width="174" height="32" rx="8" fill="#0B0E14" stroke="#263042"/>
-  <text x="224" y="334" fill="#F1F5F9" font-size="11">枪管：18.9 英寸原型 (5)</text>
+  <!-- Yield Items Table -->
+  <text x="28" y="294" fill="#94A3B8" font-size="10.5" font-weight="700">毕业配装与单件收益率（90/90点 · 预留10点瞄具）</text>
+  <rect x="28" y="300" width="364" height="106" rx="9" fill="#0B0E14" stroke="#263042"/>
+  <text x="38" y="320" fill="#F1F5F9" font-size="10.5">下挂：矮型宽型握把 (45点)</text>
+  <text x="330" y="320" text-anchor="end" fill="#22C55E" font-size="10.5" font-weight="700">1.1 ms/点</text>
+  <text x="380" y="320" text-anchor="end" fill="#22C55E" font-size="10" font-weight="700">稳</text>
 
-  <!-- Pre-max Progression -->
-  <text x="30" y="368" fill="#94A3B8" font-size="11" font-weight="700">未满级前升级替换顺序（从 #1 开始换）</text>
-  <rect x="30" y="376" width="358" height="34" rx="8" fill="#1B2230"/>
-  <rect x="30" y="376" width="4" height="34" rx="2" fill="#FF6B2B"/>
-  <text x="44" y="397" fill="#F1F5F9" font-size="11" font-weight="600">Lv.1 原厂保留别拆：下挂·经典垂直握把 (35点)</text>
+  <text x="38" y="344" fill="#F1F5F9" font-size="10.5">弹匣：36 发弹匣 (15点)</text>
+  <text x="330" y="344" text-anchor="end" fill="#22C55E" font-size="10.5" font-weight="700">2.4 ms/点</text>
+  <text x="380" y="344" text-anchor="end" fill="#22C55E" font-size="10" font-weight="700">稳</text>
 
-  <rect x="30" y="416" width="358" height="52" rx="8" fill="#0B0E14" stroke="#263042"/>
-  <text x="42" y="436" fill="#F1F5F9" font-size="11" font-weight="700">#1 弹匣 → 40 发弹匣 (25点)</text>
-  <text x="376" y="436" text-anchor="end" fill="#22C55E" font-size="11" font-weight="700">+5.0</text>
-  <text x="42" y="456" fill="#94A3B8" font-size="10">低阶过渡：36 发弹匣 (15点, ~52%效果)</text>
+  <text x="38" y="368" fill="#F1F5F9" font-size="10.5">上导轨：5 毫瓦绿色 (10点)</text>
+  <text x="330" y="368" text-anchor="end" fill="#22C55E" font-size="10.5" font-weight="700">2.5 ms/点</text>
+  <text x="380" y="368" text-anchor="end" fill="#F59E0B" font-size="10" font-weight="700">打法</text>
 
-  <rect x="30" y="474" width="358" height="34" rx="8" fill="#0B0E14" stroke="#263042"/>
-  <text x="42" y="495" fill="#F1F5F9" font-size="11" font-weight="700">#2 枪管 → 18.9 英寸原型 (5点)</text>
-  <text x="376" y="495" text-anchor="end" fill="#22C55E" font-size="11" font-weight="700">+4.3</text>
+  <text x="38" y="392" fill="#F1F5F9" font-size="10.5">枪口：双孔制退器 (10点)</text>
+  <text x="330" y="392" text-anchor="end" fill="#22C55E" font-size="10.5" font-weight="700">免费提速</text>
+  <text x="380" y="392" text-anchor="end" fill="#22C55E" font-size="10" font-weight="700">稳</text>
 
-  <rect x="30" y="518" width="358" height="36" rx="10" fill="#FF6B2B"/>
-  <text x="209" y="541" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">复制当前配装与过渡顺序</text>
+  <!-- Magazine Trade-off Mini Box -->
+  <text x="28" y="424" fill="#94A3B8" font-size="10.5" font-weight="700">弹匣取舍（中远距持续交战大弹匣占优 · 0-15m小弹匣最快）</text>
+  <rect x="28" y="430" width="364" height="52" rx="9" fill="#0B0E14" stroke="#263042"/>
+  <text x="38" y="450" fill="#94A3B8" font-size="10">20 发弹匣：近 278ms (最快) · 中 816ms · 远 1957ms</text>
+  <text x="38" y="471" fill="#F1F5F9" font-size="10" font-weight="700">36 发弹匣 (满配)：近 295ms · 中 822ms · 远 1574ms (占优)</text>
 
-  <!-- Bottom Thumb Nav -->
+  <!-- Upgrade Order Strip -->
+  <rect x="28" y="490" width="364" height="32" rx="8" fill="#1B2230"/>
+  <rect x="28" y="490" width="4" height="32" rx="2" fill="#22C55E"/>
+  <text x="40" y="510" fill="#F1F5F9" font-size="10.5" font-weight="600">升级顺序：#1 双孔制退器(0点) → #2 36发弹匣 → #3 宽型握把</text>
+
+  <rect x="28" y="532" width="364" height="36" rx="10" fill="#FF6B2B"/>
+  <text x="210" y="555" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">复制当前收益率毕业配装与升级顺序</text>
+
+  <!-- Bottom Thumb Nav (v1.1) -->
   <rect x="13" y="610" width="394" height="58" rx="28" fill="#131822"/>
   <line x1="13" y1="610" x2="407" y2="610" stroke="#263042"/>
   <text x="68" y="644" text-anchor="middle" fill="#FF6B2B" font-size="11" font-weight="800">配装速查</text>
-  <text x="162" y="644" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="600">TTK天梯</text>
+  <text x="162" y="644" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="600">eTTK天梯</text>
   <text x="256" y="644" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="600">我的收藏</text>
-  <text x="350" y="644" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="600">开荒法则</text>
+  <text x="350" y="644" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="600">逻辑与策略</text>
 </svg>

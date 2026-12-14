@@ -203,6 +203,9 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:0 16px 28px}
 .fact.warn em{color:var(--warn)}.fact.bad em{color:var(--bad)}.fact.good em{color:var(--good)}
 code{font-family:ui-monospace,Consolas,monospace;font-size:.85em;background:var(--panel-2);padding:1px 6px;border-radius:6px}
 .roles{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px}
+details.fold{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel-2)}
+details.fold summary{cursor:pointer;font-weight:600;font-size:.88rem;color:var(--accent)}
+details.fold[open] summary{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -216,6 +219,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.85em;background:var(
       <a href="#intro" data-go="intro" id="tabIntro">配枪逻辑与策略</a>
       <a href="#hall" data-go="hall" id="tabHall">配装大厅</a>
     </nav>
+    <a class="btn" href="https://ianchang-ty.github.io/bf6-weapon-hub/" title="打开手机端单手速查版">📱 手机版</a><a class="btn" href="https://github.com/ianchang-ty/bf6-weapon-hub/releases/latest" title="下载离线 Windows EXE 与零权限 Android APK">📦 离线下载</a>
     <button class="btn" id="theme" type="button" aria-label="切换深浅色">◐ 深浅色</button>
   </div>
 </header>
@@ -239,6 +243,13 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.85em;background:var(
     </ol>
   </div>
 
+  <div class="card">
+    <h3>🔄 本次版本迭代重点（2026-11-10 → 2026-12-08） <span class="tag accent">自动对比</span></h3>
+    <p>对比上一版解包数据（<code>20261110_1022</code> → <code>20261208_1208</code>，eTTK 负值代表变快/增强，正值代表变慢/削弱）：</p>
+    <div class="chips" style="margin-bottom:8px"><span class="tag good">▲ Z84M -0.6%</span><span class="tag good">▲ SVK-8.6 -9.4%</span><span class="tag bad">▼ Mk 1 Mod 0 +112.3%</span><span class="tag bad">▼ M39 EMR +33.4%</span><span class="tag bad">▼ VSSM +20.9%</span><span class="tag bad">▼ SVDM +14.7%</span><span class="tag bad">▼ GRT-CPS +10.1%</span></div>
+    <p class="note">全局配件变动：新增「FML 1.00 倍」（62把枪）；新增「侧置热成像」（61把枪）</p>
+    <details class="fold"><summary>展开查看本次平衡变动完整明细表（共 9 把武器受影响）</summary><div class="scroll"><table class="tbl"><thead><tr><th>武器</th><th>枪种</th><th class="r">满配 eTTK</th><th class="r">变化</th><th>毕业配装变化</th></tr></thead><tbody><tr><td><b>SVK-8.6</b></td><td>射手步枪</td><td class="r num">835 → 756 ms</td><td class="r num" style="color:var(--good)">-9.4%</td><td>配装不变</td></tr><tr><td><b>Z84M</b></td><td>机枪</td><td class="r num">958 → 952 ms</td><td class="r num" style="color:var(--good)">-0.6%</td><td>配装不变</td></tr><tr><td><b>Mk 24</b></td><td>突击步枪</td><td class="r num">823 → 828 ms</td><td class="r num" style="color:var(--bad)">+0.7%</td><td>下挂：可调式直角握把 → 折叠宽型握把；人体工学：导轨盖板 → 空</td></tr><tr><td><b>LMR27</b></td><td>射手步枪</td><td class="r num">754 → 766 ms</td><td class="r num" style="color:var(--bad)">+1.6%</td><td>配装不变</td></tr><tr><td><b>GRT-CPS</b></td><td>射手步枪</td><td class="r num">955 → 1051 ms</td><td class="r num" style="color:var(--bad)">+10.1%</td><td>配装不变</td></tr><tr><td><b>SVDM</b></td><td>射手步枪</td><td class="r num">774 → 888 ms</td><td class="r num" style="color:var(--bad)">+14.7%</td><td>下挂：倾斜宽型握把 → 折叠宽型握把；枪口：空 → 双孔制退器</td></tr><tr><td><b>VSSM</b></td><td>射手步枪</td><td class="r num">729 → 881 ms</td><td class="r num" style="color:var(--bad)">+20.9%</td><td>弹药：钨芯 → 比赛级；枪管：200 毫米原厂型 → 200 毫米 ASM；下挂：空 → 驱动模组；人体工学：折叠枪托 → 空；弹匣：20 发弹匣 → 30 发弹匣</td></tr><tr><td><b>M39 EMR</b></td><td>射手步枪</td><td class="r num">884 → 1180 ms</td><td class="r num" style="color:var(--bad)">+33.4%</td><td>配装不变</td></tr><tr><td><b>Mk 1 Mod 0</b></td><td>射手步枪</td><td class="r num">473 → 1005 ms</td><td class="r num" style="color:var(--bad)">+112.3%</td><td>弹药：比赛级 → 全金属被甲；枪管：加长重型枪管 → 20 英寸原厂型；下挂：全直角握把 → 防滑宽型握把；人体工学：导轨盖板 → 空；枪口：双孔制退器 → 空</td></tr></tbody></table></div></details>
+  </div>
   <h2 class="sec" id="logic">一、配枪逻辑</h2>
 
   <div class="card">

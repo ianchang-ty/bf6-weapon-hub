@@ -68,6 +68,52 @@ def cmd_fetch(a):
     return out
 
 
+def _patch_summary(game: str, build: str, res: dict):
+    from collections import Counter
+    from .report import diff
+    all_snaps = snaps(game)
+    prevs = [b for b in all_snaps if b < build]
+    if not prevs:
+        return None
+    prev_b = prevs[-1]
+    prev_rp = result_path(game, prev_b)
+    if not os.path.exists(prev_rp):
+        return None
+    with open(prev_rp, encoding="utf-8") as f:
+        prev_res = json.load(f)
+    rd = diff.result_diff(prev_res, res)
+    moved = [r for r in rd if abs(r["d_best_pct"]) >= 0.5 or r["band_old"] != r["band_new"]]
+    common_list = []
+    if prev_b in all_snaps and build in all_snaps:
+        dd = diff.data_diff(snap_dir(game, prev_b), snap_dir(game, build))
+        cnt = Counter(
+            (a["name"], a["change"])
+            for w in dd["weapons"].values() for a in w["attachments"]
+            if a["change"] in ("新增", "移除")
+        )
+        common_list = [f"{c}「{n}」（{cnt[(n, c)]}把枪）" for n, c in sorted(k for k, v in cnt.items() if v >= 5)]
+    return {
+        "old_date": prev_res["meta"]["date"],
+        "new_date": res["meta"]["date"],
+        "old_build": prev_b,
+        "new_build": build,
+        "moved": moved,
+        "common": common_list,
+    }
+
+
+def _write_archive_index(game: str, cfg: dict):
+    from .report import archive_md
+    yd = os.path.join(ROOT, "data", "yield", game)
+    rr = os.path.join(ROOT, "docs", "reports", game)
+    if not os.path.isdir(yd):
+        return
+    os.makedirs(rr, exist_ok=True)
+    idx_path = os.path.join(rr, "README.md")
+    with open(idx_path, "w", encoding="utf-8") as f:
+        f.write(archive_md.render(game, yd, rr, cfg))
+
+
 def cmd_analyze(a):
     from . import run
     from .report import hall_html, yield_md
@@ -82,13 +128,21 @@ def cmd_analyze(a):
     res = run.run(a.game, sd, cfg, workers=a.workers)
     rp = result_path(a.game, build + tag)
     os.makedirs(os.path.dirname(rp), exist_ok=True)
-    json.dump(res, open(rp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    with open(rp, "w", encoding="utf-8") as f:
+        json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
+    all_s = snaps(a.game)
+    is_latest = (not all_s) or (build == all_s[-1])
+    patch = _patch_summary(a.game, build, res) if not tag else None
     rd = report_dir(a.game, build)
     os.makedirs(rd, exist_ok=True)
     name = f"YIELD_REPORT{tag}.md"
-    open(os.path.join(rd, name), "w", encoding="utf-8").write(yield_md.render(res, cfg))
+    with open(os.path.join(rd, name), "w", encoding="utf-8") as f:
+        f.write(yield_md.render(res, cfg, is_latest=is_latest))
     hall = os.path.join(rd, f"hall{tag}.html")
-    open(hall, "w", encoding="utf-8").write(hall_html.render(res, cfg))
+    with open(hall, "w", encoding="utf-8") as f:
+        f.write(hall_html.render(res, cfg, patch=patch))
+    if not tag:
+        _write_archive_index(a.game, cfg)
     print("result:", rel(rp))
     print("report:", rel(os.path.join(rd, name)))
     print("hall  :", rel(hall))
@@ -110,7 +164,9 @@ def cmd_diff(a):
     rd = diff.result_diff(_ensure_result(a.game, old, a.workers), _ensure_result(a.game, new, a.workers))
     out = os.path.join(report_dir(a.game, new), "PATCH_DIFF.md")
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    open(out, "w", encoding="utf-8").write(diff.render(dd, rd, cfg.get("title", a.game)))
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(diff.render(dd, rd, cfg.get("title", a.game), cfg=cfg))
+    _write_archive_index(a.game, cfg)
     print("diff:", rel(out))
 
 

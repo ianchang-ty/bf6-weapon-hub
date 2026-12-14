@@ -18,10 +18,10 @@
 | **执行权限级别** | 嵌入 `app.manifest` 强制声明 `<requestedExecutionLevel level="asInvoker" uiAccess="false" />`，**严禁申请管理员（UAC）提权**，禁止跨高完整性窗口穿透。 |
 | **反作弊物理隔离** | **绝不触碰游戏进程**。无 `OpenProcess` / `ReadProcessMemory`、无进程枚举、无全局键盘鼠标钩子（`SetWindowsHookEx`）、无 DirectX/Vulkan 注入覆盖层。「窗口置顶」仅设置自身 WPF 窗口的 `Topmost` 属性，与 EA Javelin 反作弊 100% 物理隔离。 |
 | **网络边界** | **零网络代码**。源码不引用 `HttpClient`、`WebClient`、`Socket` 或任何监听端口，不触发 Windows 防火墙弹窗，无任何后台遥测或自动更新请求。 |
-| **文件系统边界** | **启动与运行零写盘**。~390 KB GZip 数据包直接内嵌于 `.exe` 资源段中，在内存（`MemoryStream`）中流式解压，不向 `%TEMP%`、`%APPDATA%` 或注册表写入任何字节。仅当用户主动点击「导出配装单 (.txt)」并在系统原生保存对话框确认路径后，才写入该单一文本文件。 |
+| **文件系统边界** | **启动与运行零写盘**。GZip 数据包直接内嵌于单文件 `.exe` 资源段中，在内存（`MemoryStream`）中流式解压，不向 `%TEMP%`、`%APPDATA%` 或注册表写入任何字节。仅当用户主动点击「导出配装单 (.txt)」并在系统原生保存对话框确认路径后，才写入该单一文本文件。 |
 
 ## 3. GitHub Actions CI/CD 权限边界
 
 - 所有 Workflow 顶层默认锁定 `permissions: { contents: read }`（只读）。
-- `pages.yml` 先执行 `lab` 引擎单元测试，随后仅在部署步骤授予 `pages: write` 与 `id-token: write`，发布 `mobile-pwa/` 与单文件离线宽屏大厅 `hall.html`。
+- `pages.yml` 先执行 `lab` 引擎单元测试，随后仅在部署步骤授予 `pages: write` 与 `id-token: write`，发布 `mobile-pwa/`、最新宽屏大厅 `hall.html` 与历史归档 `archive/<build>/hall.html`。
 - `release.yml` 在编译 Android APK 后自动调用 `apkanalyzer manifest permissions` 进行断言校验——一旦发现任何残留权限声明立即中止构建；仅在打 `v*` 标签发版阶段按需授予 `contents: write`。

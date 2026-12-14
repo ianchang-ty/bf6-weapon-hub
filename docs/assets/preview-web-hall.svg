@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="PingFang SC, Microsoft YaHei, Segoe UI, system-ui, sans-serif">
+  <rect width="960" height="540" rx="14" fill="#0F1218" stroke="#2A313F" stroke-width="2"/>
+  <!-- Top Bar -->
+  <rect x="1" y="1" width="958" height="58" rx="13" fill="#171B23"/>
+  <line x1="0" y1="59" x2="960" y2="59" stroke="#2A313F"/>
+  <text x="24" y="27" fill="#E7EAF0" font-size="16" font-weight="800">战地风云 6 · 配件交换收益率大厅</text>
+  <text x="24" y="45" fill="#9AA3B2" font-size="11">数据 2026-12-08（构建 20261208_1208）· 压枪补偿 60% · 目标半径 0.25 m · eTTK 越低越快</text>
+
+  <!-- Header Nav & Quick Links -->
+  <rect x="520" y="15" width="212" height="30" rx="9" fill="#1E2430" stroke="#2A313F"/>
+  <text x="576" y="34" text-anchor="middle" fill="#9AA3B2" font-size="11" font-weight="600">配枪逻辑与策略</text>
+  <rect x="634" y="18" width="94" height="24" rx="7" fill="#171B23"/>
+  <text x="681" y="34" text-anchor="middle" fill="#E7EAF0" font-size="11" font-weight="700">配装大厅</text>
+
+  <rect x="740" y="15" width="76" height="30" rx="8" fill="#171B23" stroke="#2A313F"/>
+  <text x="778" y="34" text-anchor="middle" fill="#E7EAF0" font-size="11">📱 手机版</text>
+  <rect x="822" y="15" width="116" height="30" rx="8" fill="#1D2B4A"/>
+  <text x="880" y="34" text-anchor="middle" fill="#6EA0FF" font-size="11" font-weight="700">点击直达在线大厅 ↗</text>
+
+  <!-- Left Grouped List -->
+  <text x="24" y="82" fill="#9AA3B2" font-size="11" font-weight="700">突击步枪 (12)</text>
+  <rect x="20" y="92" width="250" height="58" rx="10" fill="#171B23" stroke="#6EA0FF" stroke-width="2"/>
+  <text x="32" y="113" fill="#E7EAF0" font-size="13" font-weight="700">M433</text>
+  <text x="256" y="113" text-anchor="end" fill="#E7EAF0" font-size="13" font-weight="700">902 ms</text>
+  <rect x="32" y="121" width="40" height="16" rx="8" fill="#1D2B4A"/>
+  <text x="52" y="133" text-anchor="middle" fill="#6EA0FF" font-size="10" font-weight="700">中近</text>
+  <text x="80" y="133" fill="#9AA3B2" font-size="10">核心 10–60m · 提速 7.7%</text>
+  <rect x="32" y="141" width="224" height="4" rx="2" fill="#1E2430"/>
+  <rect x="32" y="141" width="175" height="4" rx="2" fill="#6EA0FF"/>
+
+  <rect x="20" y="158" width="250" height="54" rx="10" fill="#171B23" stroke="#2A313F"/>
+  <text x="32" y="179" fill="#E7EAF0" font-size="13" font-weight="700">KORD 6P67</text>
+  <text x="256" y="179" text-anchor="end" fill="#E7EAF0" font-size="13" font-weight="700">835 ms</text>
+  <text x="32" y="198" fill="#9AA3B2" font-size="10">突击步枪 · 中近 15–50m · 提速 19.0%</text>
+
+  <rect x="20" y="220" width="250" height="54" rx="10" fill="#171B23" stroke="#2A313F"/>
+  <text x="32" y="241" fill="#E7EAF0" font-size="13" font-weight="700">AK4D</text>
+  <text x="256" y="241" text-anchor="end" fill="#E7EAF0" font-size="13" font-weight="700">801 ms</text>
+  <text x="32" y="260" fill="#9AA3B2" font-size="10">突击步枪 · 中近 15–60m · 提速 14.2%</text>
+
+  <text x="24" y="295" fill="#9AA3B2" font-size="11" font-weight="700">冲锋枪 / 卡宾枪</text>
+  <rect x="20" y="305" width="250" height="54" rx="10" fill="#171B23" stroke="#2A313F"/>
+  <text x="32" y="326" fill="#E7EAF0" font-size="13" font-weight="700">SCW-10</text>
+  <text x="256" y="326" text-anchor="end" fill="#E7EAF0" font-size="13" font-weight="700">680 ms</text>
+  <text x="32" y="345" fill="#9AA3B2" font-size="10">冲锋枪 · 近/中近 · 0–10m 纯腰射横移</text>
+
+  <rect x="20" y="367" width="250" height="54" rx="10" fill="#171B23" stroke="#2A313F"/>
+  <text x="32" y="388" fill="#E7EAF0" font-size="13" font-weight="700">M277</text>
+  <text x="256" y="388" text-anchor="end" fill="#E7EAF0" font-size="13" font-weight="700">829 ms</text>
+  <text x="32" y="407" fill="#9AA3B2" font-size="10">卡宾枪 · 中远持续交战 · 76m 恒定 4 枪</text>
+
+  <!-- Guide Callout Bottom Left -->
+  <rect x="20" y="433" width="250" height="90" rx="10" fill="#171B23" stroke="#2A313F"/>
+  <text x="32" y="454" fill="#6EA0FF" font-size="11" font-weight="700">📘 初始载入「配枪逻辑与策略」导读</text>
+  <text x="32" y="473" fill="#9AA3B2" font-size="10">• 100点预算分配条 + 配件 ms/点 榜</text>
+  <text x="32" y="490" fill="#9AA3B2" font-size="10">• 移动开镜 7× / 跳射 12× 解包散布</text>
+  <text x="32" y="507" fill="#9AA3B2" font-size="10">• 0–10m腰射 · 10–40m急停 · 40m+点射</text>
+
+  <!-- Right Main Detail -->
+  <rect x="286" y="72" width="654" height="196" rx="12" fill="#171B23" stroke="#2A313F"/>
+  <text x="304" y="96" fill="#E7EAF0" font-size="15" font-weight="700">M433 · 各距离实战 eTTK 曲线</text>
+  <text x="518" y="96" fill="#9AA3B2" font-size="11">蓝色柱越高 = 素体越占优的距离区间</text>
+
+  <!-- Advantage weight shading bars -->
+  <rect x="360" y="172" width="52" height="58" fill="#6EA0FF" opacity="0.14"/>
+  <rect x="412" y="138" width="76" height="92" fill="#6EA0FF" opacity="0.20"/>
+  <rect x="488" y="128" width="84" height="102" fill="#6EA0FF" opacity="0.24"/>
+  <rect x="572" y="152" width="88" height="78" fill="#6EA0FF" opacity="0.16"/>
+  <rect x="660" y="182" width="90" height="48" fill="#6EA0FF" opacity="0.10"/>
+
+  <!-- Grid & Curves -->
+  <line x1="340" y1="120" x2="916" y2="120" stroke="#2A313F"/>
+  <line x1="340" y1="175" x2="916" y2="175" stroke="#2A313F"/>
+  <line x1="340" y1="230" x2="916" y2="230" stroke="#2A313F"/>
+  <text x="332" y="124" text-anchor="end" fill="#9AA3B2" font-size="10">2400</text>
+  <text x="332" y="179" text-anchor="end" fill="#9AA3B2" font-size="10">1200</text>
+  <text x="332" y="233" text-anchor="end" fill="#9AA3B2" font-size="10">0</text>
+
+  <polyline points="345,216 420,208 505,196 595,182 695,158 795,126 905,112" fill="none" stroke="#6B7486" stroke-width="2" stroke-dasharray="5 4"/>
+  <polyline points="345,214 420,205 505,193 595,179 695,153 795,121 905,109" fill="none" stroke="#D6A54A" stroke-width="1.6" stroke-dasharray="2 4"/>
+  <polyline points="345,218 420,213 505,204 595,193 695,174 795,146 905,122" fill="none" stroke="#6EA0FF" stroke-width="2.6"/>
+
+  <text x="345" y="248" text-anchor="middle" fill="#9AA3B2" font-size="10">3m</text>
+  <text x="435" y="248" text-anchor="middle" fill="#9AA3B2" font-size="10">10m</text>
+  <text x="530" y="248" text-anchor="middle" fill="#9AA3B2" font-size="10">20m</text>
+  <text x="620" y="248" text-anchor="middle" fill="#9AA3B2" font-size="10">30m</text>
+  <text x="720" y="248" text-anchor="middle" fill="#9AA3B2" font-size="10">50m</text>
+  <text x="820" y="248" text-anchor="middle" fill="#9AA3B2" font-size="10">75m</text>
+  <text x="905" y="248" text-anchor="middle" fill="#9AA3B2" font-size="10">150m</text>
+
+  <!-- Right Bottom Split: Best Build Yield & Magazine Trade-off -->
+  <rect x="286" y="280" width="336" height="243" rx="12" fill="#171B23" stroke="#2A313F"/>
+  <text x="302" y="304" fill="#E7EAF0" font-size="13" font-weight="700">毕业配装与单件收益率</text>
+  <rect x="458" y="289" width="148" height="22" rx="6" fill="#1E2430"/>
+  <text x="532" y="304" text-anchor="middle" fill="#6EA0FF" font-size="10" font-weight="700">优势距离 / 近战 / 中距 / 远距</text>
+
+  <text x="302" y="328" fill="#9AA3B2" font-size="10">槽位 / 配件</text>
+  <text x="520" y="328" text-anchor="end" fill="#9AA3B2" font-size="10">ms/点</text>
+  <text x="598" y="328" text-anchor="end" fill="#9AA3B2" font-size="10">稳定性</text>
+  <line x1="302" y1="335" x2="606" y2="335" stroke="#2A313F"/>
+
+  <text x="302" y="355" fill="#E7EAF0" font-size="11">下挂 · 矮型宽型握把 (45点)</text>
+  <text x="520" y="355" text-anchor="end" fill="#4ADE80" font-size="11" font-weight="700">1.1</text>
+  <text x="598" y="355" text-anchor="end" fill="#4ADE80" font-size="10" font-weight="700">稳</text>
+
+  <text x="302" y="381" fill="#E7EAF0" font-size="11">弹匣 · 36 发弹匣 (15点)</text>
+  <text x="520" y="381" text-anchor="end" fill="#4ADE80" font-size="11" font-weight="700">2.4</text>
+  <text x="598" y="381" text-anchor="end" fill="#4ADE80" font-size="10" font-weight="700">稳</text>
+
+  <text x="302" y="407" fill="#E7EAF0" font-size="11">上导轨 · 5 毫瓦绿色 (10点)</text>
+  <text x="520" y="407" text-anchor="end" fill="#4ADE80" font-size="11" font-weight="700">2.5</text>
+  <text x="598" y="407" text-anchor="end" fill="#FBBF24" font-size="10" font-weight="700">看打法</text>
+
+  <text x="302" y="433" fill="#E7EAF0" font-size="11">枪口 · 双孔制退器 (10点)</text>
+  <text x="520" y="433" text-anchor="end" fill="#4ADE80" font-size="11" font-weight="700">免费提速</text>
+  <text x="598" y="433" text-anchor="end" fill="#4ADE80" font-size="10" font-weight="700">稳</text>
+
+  <rect x="302" y="452" width="304" height="56" rx="8" fill="#14301F"/>
+  <text x="314" y="472" fill="#4ADE80" font-size="11" font-weight="700">未满级优先升级：先白嫖同价制退器</text>
+  <text x="314" y="492" fill="#9AA3B2" font-size="10">#1 双孔制退器 (+0点) → #2 36发弹匣 → #3 宽型握把</text>
+
+  <!-- Magazine Trade-off Card -->
+  <rect x="634" y="280" width="306" height="243" rx="12" fill="#171B23" stroke="#2A313F"/>
+  <text x="650" y="304" fill="#E7EAF0" font-size="13" font-weight="700">弹匣取舍对比（持续交战模型）</text>
+  <text x="650" y="328" fill="#9AA3B2" font-size="10">弹匣</text>
+  <text x="772" y="328" text-anchor="end" fill="#9AA3B2" font-size="10">近战</text>
+  <text x="822" y="328" text-anchor="end" fill="#9AA3B2" font-size="10">中距</text>
+  <text x="876" y="328" text-anchor="end" fill="#9AA3B2" font-size="10">远距</text>
+  <text x="926" y="328" text-anchor="end" fill="#9AA3B2" font-size="10">结论</text>
+  <line x1="650" y1="335" x2="926" y2="335" stroke="#2A313F"/>
+
+  <text x="650" y="358" fill="#E7EAF0" font-size="11">20 发弹匣</text>
+  <text x="772" y="358" text-anchor="end" fill="#4ADE80" font-size="11" font-weight="700">278</text>
+  <text x="822" y="358" text-anchor="end" fill="#E7EAF0" font-size="11">816</text>
+  <text x="876" y="358" text-anchor="end" fill="#9AA3B2" font-size="11">1957</text>
+  <text x="926" y="358" text-anchor="end" fill="#9AA3B2" font-size="10">近战快</text>
+
+  <text x="650" y="385" fill="#E7EAF0" font-size="11">30 发弹匣</text>
+  <text x="772" y="385" text-anchor="end" fill="#E7EAF0" font-size="11">287</text>
+  <text x="822" y="385" text-anchor="end" fill="#E7EAF0" font-size="11">829</text>
+  <text x="876" y="385" text-anchor="end" fill="#E7EAF0" font-size="11">1626</text>
+  <text x="926" y="385" text-anchor="end" fill="#9AA3B2" font-size="10">原厂</text>
+
+  <rect x="644" y="398" width="286" height="26" rx="6" fill="#1D2B4A"/>
+  <text x="650" y="415" fill="#E7EAF0" font-size="11" font-weight="700">36 发弹匣</text>
+  <text x="772" y="415" text-anchor="end" fill="#E7EAF0" font-size="11">295</text>
+  <text x="822" y="415" text-anchor="end" fill="#4ADE80" font-size="11" font-weight="700">822</text>
+  <text x="876" y="415" text-anchor="end" fill="#4ADE80" font-size="11" font-weight="700">1574</text>
+  <text x="926" y="415" text-anchor="end" fill="#6EA0FF" font-size="10" font-weight="700">满配</text>
+
+  <text x="650" y="444" fill="#9AA3B2" font-size="11">40 发弹匣</text>
+  <text x="772" y="444" text-anchor="end" fill="#9AA3B2" font-size="11">295</text>
+  <text x="822" y="444" text-anchor="end" fill="#9AA3B2" font-size="11">818</text>
+  <text x="876" y="444" text-anchor="end" fill="#9AA3B2" font-size="11">1563</text>
+  <text x="926" y="444" text-anchor="end" fill="#FBBF24" font-size="10">超预算</text>
+
+  <text x="650" y="476" fill="#9AA3B2" font-size="10">中远距离不需频繁转点、一匣连打多人，</text>
+  <text x="650" y="493" fill="#9AA3B2" font-size="10">在负面未暴涨前提下扩容弹匣综合更优。</text>
+</svg>

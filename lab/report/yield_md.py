@@ -1,4 +1,4 @@
-"""Markdown report for one analysed snapshot (Chinese)."""
+"""Markdown report for one analysed snapshot (Chinese, human-scannable with <details> folding)."""
 from __future__ import annotations
 
 from collections import defaultdict
@@ -24,58 +24,58 @@ def _f(v, n=0):
     return f"{v:.{n}f}"
 
 
-def _yield(r):
-    if r.get("yield") is None:
-        return "免费" if r.get("d_cost", 0) <= 0 else "—"
-    return f"{r['yield']:.1f}"
-
-
-def render(res: Dict, cfg: Dict) -> str:
+def render(res: Dict, cfg: Dict, is_latest: bool = True) -> str:
     meta = res["meta"]
     W = res["weapons"]
     P = meta["combat"]
     bands = meta["bands"]
+    pages = (cfg.get("pages_url") or "").rstrip("/")
     L: List[str] = []
-    L.append(f"# {cfg.get('title', meta['game'])} · 配件交换收益率报告")
+    L.append(f"# {cfg.get('title', meta['game'])} · 配件交换收益率报告（{meta['date']}）")
     L.append("")
-    L.append(f"> 数据版本 `{meta['date']}`（构建 `{meta['build']}`），来源：{meta['source']}。共 {len(W)} 把可改装武器。")
-    L.append(f"> 模型假设：中等压枪（补偿 {int(P['skill'] * 100)}% 竖直后坐），目标为上胸、半径 {P['target_radius_m']} m，"
-             f"不计爆头。瞄具不参与优化（保留原厂并预留点数）。")
+    if pages:
+        hall_url = f"{pages}/hall.html" if is_latest else f"{pages}/archive/{meta['build']}/hall.html"
+        L.append(f"> 🌐 **交互式网页版（免安装直开，支持筛选、eTTK 曲线图与流派切换）**："
+                 f"**[打开宽屏收益率与策略大厅]({hall_url})** ｜ **[打开手机端单手速查版]({pages}/)** ｜ "
+                 f"[历史版本归档](../README.md) ｜ [返回仓库首页](../../../../README.md)")
+        L.append(">")
+    L.append(f"> 数据版本 `{meta['date']}`（构建 `{meta['build']}`），共 **{len(W)} 把**可改装武器。"
+             f"默认按中等压枪（补偿 {int(P['skill'] * 100)}% 竖直后坐）、上胸半径 {P['target_radius_m']} m 建模；瞄具按个人习惯保留原厂并预留点数。")
     if cfg.get("player_level") is not None:
         L.append(f"> 等级限制：只使用 {cfg['player_level']} 级及以下已解锁的配件。")
     L.append("")
-    L.append("## 怎么读这份报告")
+
+    L.append("<details>")
+    L.append("<summary>📖 <b>怎么读这份报告？（eTTK · 优势距离 · ms/点 · 稳/看打法）— 点击展开</b></summary>")
     L.append("")
-    L.append("- **eTTK（有效击杀时间，毫秒）**：从开始交战到击杀一个满血目标的期望用时。算法把开镜、子弹飞行、"
-             "后坐和散布导致的脱靶、换弹都算进去了。数值**越小越好**。")
-    L.append("- **优势距离**：只看素体（原厂配置），把这把枪在每个距离上的 eTTK 跟同类枪的中位数比，"
-             "比同类快的距离权重就高。下面所有收益都按这个权重加权，所以近战枪不会被拿去堆远距离属性。")
-    L.append("- **交换收益率（ms/点）**：换上某个配件后，优势距离上的加权 eTTK 每多花 1 点预算能缩短多少毫秒。"
-             "“免费”指不增加点数也能变快（同价或更便宜的替换）。")
-    L.append("- **稳**：压枪水平取弱（35%）、中（60%）、强（85%）三档时都会入选的配件。没有标“稳”的配件，"
-             "取不取决于你的压枪水平。")
-    L.append("- 模型细节与参数校准见 [ENGINE.md](../../../ENGINE.md)。")
+    L.append("- **eTTK（有效击杀时间，毫秒）**：从开始交战到击杀满血目标的期望用时，计入开镜、子弹飞行、后坐与散布脱靶、控速点射及换弹，**越小越快**。")
+    L.append("- **优势距离**：仅看原厂素体在各距离上的 eTTK 与同类中位数对比，比同类越快的距离权重越高；配件收益均按此权重加权，避免给近战枪强堆远射程。")
+    L.append("- **交换收益率（ms/点）**：换上某配件后，每多花 1 点预算能在优势距离上缩短多少毫秒；“免费替换”指不增加点数即可变快。")
+    L.append("- **稳 / 看打法**：在弱（35%）、中（60%）、强（85%）三档压枪水平下均入选满配的配件标为 **稳**。")
+    L.append("- 算法细节与跨 FPS 校准说明见 [ENGINE.md](../../../ENGINE.md)。")
+    L.append("")
+    L.append("</details>")
     L.append("")
 
     # ---------------------------------------------------------------- tier tables
-    L.append("## 一、各距离段满配 eTTK 天梯（全自动武器）")
+    L.append("## 一、各距离段满配实战 eTTK 天梯（全自动武器 Top 12）")
     L.append("")
     autos = [w for w in W if w["cls"] in AUTO]
-    hdr = "| 排名 | " + " | ".join(f"{b[0]}（{b[1]}–{b[2] if b[2] < 1000 else '∞'}m）" for b in bands[:4]) + " |"
-    L.append(hdr)
-    L.append("|" + "---|" * 5)
-    cols = []
-    for b in bands[:4]:
-        ranked = sorted(autos, key=lambda w: _band_ms(w, meta, b))
-        cols.append([f"{w['name']} `{_band_ms(w, meta, b):.0f}`" for w in ranked[:12]])
-    for i in range(12):
-        L.append(f"| {i + 1} | " + " | ".join(c[i] if i < len(c) else "" for c in cols) + " |")
-    L.append("")
+    if autos:
+        hdr = "| 排名 | " + " | ".join(f"{b[0]}（{b[1]}–{b[2] if b[2] < 1000 else '∞'}m）" for b in bands[:4]) + " |"
+        L.append(hdr)
+        L.append("|" + "---|" * 5)
+        cols = []
+        for b in bands[:4]:
+            ranked = sorted(autos, key=lambda w: _band_ms(w, meta, b))
+            cols.append([f"[{w['name']}](#{w['key']}) `{_band_ms(w, meta, b):.0f}ms`" for w in ranked[:12]])
+        rows_n = min(12, max(len(c) for c in cols))
+        for i in range(rows_n):
+            L.append(f"| {i + 1} | " + " | ".join(c[i] if i < len(c) else "" for c in cols) + " |")
+        L.append("")
 
     # ---------------------------------------------------------------- attachment class value
-    L.append("## 二、哪类配件最值：按配件类型汇总的平均收益率")
-    L.append("")
-    L.append("统计所有枪“从原厂单换一件”的结果，只计入能缩短 eTTK 且需要额外点数的配件。")
+    L.append("## 二、哪类配件最划算：单件交换收益率排行")
     L.append("")
     agg = defaultdict(list)
     for w in autos:
@@ -83,49 +83,76 @@ def render(res: Dict, cfg: Dict) -> str:
             if s["kind"] == "buy" and s["yield"]:
                 agg[(s["slot_name"], s["type"] or s["name"])].append(s["yield"])
     rows = sorted(((k, mean(v), len(v)) for k, v in agg.items() if len(v) >= 3), key=lambda t: -t[1])
-    L.append("| 槽位 | 配件类型 | 平均 ms/点 | 覆盖枪数 |")
-    L.append("|---|---|---|---|")
-    for (slot, typ), m, n in rows[:25]:
-        L.append(f"| {slot} | {typ} | {m:.1f} | {n} |")
-    L.append("")
+    if rows:
+        L.append("| 槽位 | 配件类型 | 平均 ms/点 | 覆盖枪数 |")
+        L.append("|---|---|---|---|")
+        for (slot, typ), m, n in rows[:12]:
+            L.append(f"| {slot} | **{typ}** | {m:.1f} | {n} |")
+        if len(rows) > 12:
+            L.append("")
+            L.append("<details>")
+            L.append(f"<summary>展开其余 {min(len(rows), 25) - 12} 类配件收益率</summary>")
+            L.append("")
+            L.append("| 槽位 | 配件类型 | 平均 ms/点 | 覆盖枪数 |")
+            L.append("|---|---|---|---|")
+            for (slot, typ), m, n in rows[12:25]:
+                L.append(f"| {slot} | {typ} | {m:.1f} | {n} |")
+            L.append("")
+            L.append("</details>")
+        L.append("")
 
     # ---------------------------------------------------------------- per weapon
-    L.append("## 三、单枪：优势距离 · 毕业配装 · 升级顺序")
+    L.append("## 三、按枪种速查（总表直览 · 点击单枪展开升级路线与弹匣表）")
     L.append("")
     by_cls = defaultdict(list)
     for w in W:
         by_cls[w["cls"]].append(w)
-    for c in CLS_ORDER + sorted(set(by_cls) - set(CLS_ORDER)):
-        ws = by_cls.get(c)
-        if not ws:
-            continue
+    ordered_cls = [c for c in CLS_ORDER + sorted(set(by_cls) - set(CLS_ORDER)) if by_cls.get(c)]
+    jump = " · ".join(f"[{by_cls[c][0]['cls_name']}（{len(by_cls[c])}）](#cls-{c})" for c in ordered_cls)
+    L.append(f"**快速跳转枪种**：{jump}")
+    L.append("")
+
+    for c in ordered_cls:
+        ws = sorted(by_cls[c], key=lambda w: w["best"]["score"])
+        L.append(f'<a id="cls-{c}"></a>')
         L.append(f"### {ws[0]['cls_name']}（{len(ws)} 把）")
         L.append("")
-        L.append("| 武器 | 优势距离（核心区间） | 原厂 → 满配加权 eTTK | 提升 | 满配点数 |")
+        L.append("| 武器 | 优势距离（核心区间） | 原厂 → 满配 eTTK | 提速 | 满配核心配件速览 |")
         L.append("|---|---|---|---|---|")
-        for w in sorted(ws, key=lambda w: w["best"]["score"]):
+        for w in ws:
             pr = w["profile"]
+            core_items = " / ".join(it["name"] for it in w["best"]["items"] if not it["stock"]) or "保持原厂"
             L.append(f"| [{w['name']}](#{w['key']}) | {pr['best_band']} · {pr['core'][0]}–{pr['core'][1]}m | "
                      f"{w['stock']['score']:.0f} → **{w['best']['score']:.0f}** ms | {w['best']['gain_pct']}% | "
-                     f"{w['best']['cost']:.0f}/{w['budget'] - w['reserved']:.0f} |")
+                     f"{core_items} |")
         L.append("")
-        for w in sorted(ws, key=lambda w: w["best"]["score"]):
+        for w in ws:
             L.extend(_card(w, meta))
+        L.append("")
     return "\n".join(L) + "\n"
 
 
 def _card(w: Dict, meta: Dict) -> List[str]:
     pr = w["profile"]
-    L = [f'<a id="{w["key"]}"></a>', f"#### {w['name']}", ""]
+    core_build = " · ".join(f"{it['slot_name']}:{it['name']}" for it in w["best"]["items"])
+    L = [
+        f'<a id="{w["key"]}"></a>',
+        "<details>",
+        f"<summary><b>{w['name']}</b> — 优势：{pr['best_band']}（{pr['core'][0]}–{pr['core'][1]}m）｜ "
+        f"eTTK {w['stock']['score']:.0f} → <b>{w['best']['score']:.0f} ms</b>（快 {w['best']['gain_pct']}%）｜ "
+        f"满配：{core_build}</summary>",
+        "",
+    ]
     share = " · ".join(f"{k} {int(v * 100)}%" for k, v in pr["band_share"].items() if v >= 0.05)
-    L.append(f"- **优势距离**：{pr['best_band']}（核心 {pr['core'][0]}–{pr['core'][1]}m，权重分布：{share}）")
+    L.append(f"- **优势距离权重**：{share}")
     d = meta["distances"]
     pick = [i for i, x in enumerate(d) if x in (10, 20, 30, 50, 75)]
-    L.append("- **eTTK 原厂 → 满配**：" + "，".join(
-        f"{d[i]}m {w['stock']['curve'][i]}→{w['best']['curve'][i]}ms" for i in pick))
+    if pick:
+        L.append("- **各距离 eTTK（原厂 → 满配）**：" + "，".join(
+            f"{d[i]}m `{w['stock']['curve'][i]}→{w['best']['curve'][i]}ms`" for i in pick))
     fx = "、".join(f"{f['name']}（{f['cost']:.0f}点）" for f in w["fixed"])
     if fx:
-        L.append(f"- 预留：{fx}")
+        L.append(f"- **预留槽位**：{fx}")
     L.append("")
     contrib = {c["slot"]: c for c in w["contribution"]}
     L.append("| 槽位 | 满配选择 | 点数 | 贡献（ms） | ms/点 | 稳定性 |")
@@ -146,8 +173,9 @@ def _card(w: Dict, meta: Dict) -> List[str]:
         L.append("避坑（加点反而变慢）：" + "、".join(f"{s['name']}（+{s['d_ms']:.0f}ms）" for s in bad[:4]))
         L.append("")
     if w.get("qualitative"):
-        L.append("定性配件（模型没有计入，按需取舍）：" + "、".join(w["qualitative"]))
+        L.append("定性配件（模型未计分，按需取舍）：" + "、".join(w["qualitative"]))
         L.append("")
+    L.append("</details>")
     return L
 
 

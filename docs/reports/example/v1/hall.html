@@ -203,6 +203,9 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:0 16px 28px}
 .fact.warn em{color:var(--warn)}.fact.bad em{color:var(--bad)}.fact.good em{color:var(--good)}
 code{font-family:ui-monospace,Consolas,monospace;font-size:.85em;background:var(--panel-2);padding:1px 6px;border-radius:6px}
 .roles{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px}
+details.fold{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel-2)}
+details.fold summary{cursor:pointer;font-weight:600;font-size:.88rem;color:var(--accent)}
+details.fold[open] summary{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -216,6 +219,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.85em;background:var(
       <a href="#intro" data-go="intro" id="tabIntro">配枪逻辑与策略</a>
       <a href="#hall" data-go="hall" id="tabHall">配装大厅</a>
     </nav>
+    
     <button class="btn" id="theme" type="button" aria-label="切换深浅色">◐ 深浅色</button>
   </div>
 </header>

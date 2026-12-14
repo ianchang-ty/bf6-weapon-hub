@@ -244,6 +244,9 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:0 16px 28px}
 .fact.warn em{color:var(--warn)}.fact.bad em{color:var(--bad)}.fact.good em{color:var(--good)}
 code{font-family:ui-monospace,Consolas,monospace;font-size:.85em;background:var(--panel-2);padding:1px 6px;border-radius:6px}
 .roles{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px}
+details.fold{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel-2)}
+details.fold summary{cursor:pointer;font-weight:600;font-size:.88rem;color:var(--accent)}
+details.fold[open] summary{margin-bottom:8px}
 """
 
 JS = r"""
@@ -467,6 +470,7 @@ HTML = """<!DOCTYPE html>
       <a href="#intro" data-go="intro" id="tabIntro">配枪逻辑与策略</a>
       <a href="#hall" data-go="hall" id="tabHall">配装大厅</a>
     </nav>
+    __EXTRA_LINKS__
     <button class="btn" id="theme" type="button" aria-label="切换深浅色">◐ 深浅色</button>
   </div>
 </header>
@@ -503,18 +507,26 @@ HTML = """<!DOCTYPE html>
 """
 
 
-def render(res: Dict, cfg: Dict) -> str:
+def render(res: Dict, cfg: Dict, patch: Dict = None) -> str:
     from . import guide_html, insights
     data = _slim(res)
     m = data["meta"]
     js = JS.replace("__DATA__", json.dumps(data, ensure_ascii=False, separators=(",", ":"))) \
            .replace("__CLS__", json.dumps(CLS_ORDER))
     title = cfg.get("title", res["meta"]["game"])
-    intro = guide_html.render(insights.build(res), res["meta"], cfg)
+    intro = guide_html.render(insights.build(res), res["meta"], cfg, patch=patch)
+    pages = (cfg.get("pages_url") or "").rstrip("/")
+    repo = (cfg.get("repo_url") or "").rstrip("/")
+    extra = []
+    if pages:
+        extra.append(f'<a class="btn" href="{pages}/" title="打开手机端单手速查版">📱 手机版</a>')
+    if repo:
+        extra.append(f'<a class="btn" href="{repo}/releases/latest" title="下载离线 Windows EXE 与零权限 Android APK">📦 离线下载</a>')
     rep = {"__TITLE__": title, "__DATE__": m["date"], "__BUILD__": m["build"],
            "__SKILL__": str(int(round(m["skill"] * 100))), "__RADIUS__": str(m["radius"]),
-           "__SOURCE__": m["source"], "__CSS__": CSS, "__JS__": js}
+           "__SOURCE__": m["source"], "__CSS__": CSS, "__JS__": js,
+           "__EXTRA_LINKS__": "".join(extra)}
     out = HTML
-    for k in ("__CSS__", "__TITLE__", "__DATE__", "__BUILD__", "__SKILL__", "__RADIUS__", "__SOURCE__"):
+    for k in ("__CSS__", "__TITLE__", "__DATE__", "__BUILD__", "__SKILL__", "__RADIUS__", "__SOURCE__", "__EXTRA_LINKS__"):
         out = out.replace(k, rep[k])
     return out.replace("__INTRO__", intro).replace("__JS__", js)

@@ -56,7 +56,42 @@ def _alloc_rows(alloc: List[Dict]) -> str:
     return f'<div class="alloc">{"".join(rows)}</div><div class="alloc-legend">{legend}</div>'
 
 
-def render(I: Dict, meta: Dict, cfg: Dict) -> str:
+def _patch_card(patch: Dict) -> str:
+    if not patch:
+        return ""
+    moved = patch.get("moved", [])
+    buffs = [r for r in moved if r["d_best_pct"] <= -0.5]
+    nerfs = [r for r in sorted(moved, key=lambda x: -x["d_best_pct"]) if r["d_best_pct"] >= 0.5]
+    chips = []
+    for r in buffs[:4]:
+        chips.append(f'<span class="tag good">▲ {_e(r["name"])} {r["d_best_pct"]:+.1f}%</span>')
+    for r in nerfs[:5]:
+        chips.append(f'<span class="tag bad">▼ {_e(r["name"])} {r["d_best_pct"]:+.1f}%</span>')
+    rows = "".join(
+        f'<tr><td><b>{_e(r["name"])}</b></td><td>{_e(r["cls_name"])}</td>'
+        f'<td class="r num">{r["best_old"]:.0f} → {r["best_new"]:.0f} ms</td>'
+        f'<td class="r num" style="color:var({"--good" if r["d_best_pct"] < 0 else "--bad"})">{r["d_best_pct"]:+.1f}%</td>'
+        f'<td>{_e("；".join(r["build_changes"]) or "配装不变")}</td></tr>'
+        for r in sorted(moved, key=lambda x: x["d_best_pct"])
+    )
+    table_part = (
+        f'<details class="fold"><summary>展开查看本次平衡变动完整明细表（共 {len(moved)} 把武器受影响）</summary>'
+        f'<div class="scroll"><table class="tbl"><thead><tr><th>武器</th><th>枪种</th><th class="r">满配 eTTK</th><th class="r">变化</th><th>毕业配装变化</th></tr></thead>'
+        f'<tbody>{rows}</tbody></table></div></details>'
+    ) if moved else '<p class="note">本次更新未引起任何武器满配 eTTK 超过 0.5% 的波动。</p>'
+    common = "；".join(_e(x) for x in patch.get("common", []))
+    common_html = f'<p class="note">全局配件变动：{common}</p>' if common else ""
+    return f"""
+  <div class="card">
+    <h3>🔄 本次版本迭代重点（{_e(patch['old_date'])} → {_e(patch['new_date'])}） <span class="tag accent">自动对比</span></h3>
+    <p>对比上一版解包数据（<code>{_e(patch['old_build'])}</code> → <code>{_e(patch['new_build'])}</code>，eTTK 负值代表变快/增强，正值代表变慢/削弱）：</p>
+    <div class="chips" style="margin-bottom:8px">{''.join(chips) or '<span class="chip">主力梯队数值平稳</span>'}</div>
+    {common_html}
+    {table_part}
+  </div>"""
+
+
+def render(I: Dict, meta: Dict, cfg: Dict, patch: Dict = None) -> str:
     T = I["types"]
     dim = I["dim"]
     mg = I["mags"]
@@ -160,7 +195,7 @@ def render(I: Dict, meta: Dict, cfg: Dict) -> str:
       <li><b>预算里求最优</b><span>满预算求最快组合；没满级时，按“每点快多少毫秒”排出升级顺序</span></li>
     </ol>
   </div>
-
+{_patch_card(patch)}
   <h2 class="sec" id="logic">一、配枪逻辑</h2>
 
   <div class="card">

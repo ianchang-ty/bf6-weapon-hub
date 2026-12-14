@@ -74,9 +74,15 @@ def build_markdown():
     A = D['weapons']
     meta = D['meta']
     L = []
-    L.append('# 战地风云6（BF6）全武器素体分类 · 最佳距离 · 配装与未满级开荒指南')
+    L.append('# 战地风云6（BF6）全武器素体分类 · 最佳距离 · 配装与未满级开荒指南（第一代面板四维归档）')
     L.append('')
-    L.append(f"> 数据基准：[BF6 Tracker 武器解包数据库](https://battlefield6tracker.com/zh/weapons)（数据版本 `{meta['date']}`，客户端构建 `{meta['build']}`），完整覆盖全部 **{meta['count']} 把可改装武器**（不含 3 把战场拾取武器）。分类与配装逻辑对齐 MeetYourMeta 配装大厅。")
+    L.append('> 💡 **迭代说明（建议优先阅读新一代交互大厅）**：本文档为**第一代「游戏面板四维（控制/精准/腰射/机动）经验分类法」**参考归档（数据已同步至 `' + meta['date'] + '`）。')
+    L.append('> 本项目现已升级至**第二代「实战 eTTK 毫秒交换收益率（ms/点）· 中远距持续交战弹匣取舍 · 实战地形与姿态策略」**模型：')
+    L.append('> - 🌐 **[打开在线宽屏收益率与实战策略大厅（免安装直开）](https://ianchang-ty.github.io/bf6-weapon-hub/hall.html)**')
+    L.append('> - 📱 **[打开手机端单手速查 PWA](https://ianchang-ty.github.io/bf6-weapon-hub/)**')
+    L.append('> - 📊 **[查阅最新配件交换收益率报告](./reports/bf6/README.md)** ｜ [返回仓库首页](../README.md)')
+    L.append('')
+    L.append(f"> 数据基准：[BF6 Tracker 武器解包数据库](https://battlefield6tracker.com/zh/weapons)（数据版本 `{meta['date']}`，客户端构建 `{meta['build']}`），完整覆盖全部 **{meta['count']} 把可改装武器**（不含 3 把战场拾取武器）。")
     L.append('')
     L.append('## 核心结论：如何看「素体」判断最佳距离与配枪方向？')
     L.append('')
@@ -157,7 +163,7 @@ def build_markdown():
         L.append(f"| **{a['name']}** | {a['cls_meta']['arch']} | {hs_t} | **{a['sweet_spot']}** | {r0(a['base']['v0'])}m/s | {a['cycle_s']:.2f}s | {a['base']['adsTime']:.2f}s |")
     L.append('')
 
-    L.append('## 三、全 69 把武器单枪详解（最佳距离 · 毕业配装 · 未满级过渡）')
+    L.append('## 三、全 69 把武器单枪详解（点击武器名称展开毕业配装与未满级过渡）')
     L.append('')
 
     for cls in CLS_ORDER:
@@ -179,7 +185,10 @@ def build_markdown():
             p_role = cm['primary_role']
             bd = a['builds'][p_role]
             tier_badge = cm['tier'].get(best, '')
-            L.append(f"#### {a['name']} · {a['cls']} · 最佳距离：{best}（{BAND_RANGE[best]}）{tier_badge}" + (' `Labs预览`' if a['labs'] else ''))
+            labs_tag = ' `Labs预览`' if a['labs'] else ''
+            L.append('<details>')
+            L.append(f"<summary><b>{a['name']}</b> · {cm['arch']} · 最佳：{best}（{BAND_RANGE[best]}）<b>{tier_badge}</b>{labs_tag} ｜ 满级：{format_build(bd)}</summary>")
+            L.append('')
             if cls in ('ar', 'carbine', 'smg', 'lmg'):
                 tiers_str = ' / '.join(f"{x}{cm['tier'][x]}(#{cm['rank'][x]})" for x in BAND_KEYS)
                 L.append(f"- **素体定位**：{cm['arch']}　|　全自动44把各段表现：{tiers_str}")
@@ -231,6 +240,8 @@ def build_markdown():
                 L.append(f"  {pl}")
             if a.get('notes'):
                 L.append(f"- **质变/特殊机制配件**：{'；'.join(a['notes'])}")
+            L.append('')
+            L.append('</details>')
             L.append('')
 
     md_text = '\n'.join(L)

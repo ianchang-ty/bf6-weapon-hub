@@ -1,6 +1,8 @@
 {
   "game": "bf6",
   "title": "战地风云 6",
+  "pages_url": "https://ianchang-ty.github.io/bf6-weapon-hub",
+  "repo_url": "https://github.com/ianchang-ty/bf6-weapon-hub",
   "distances": [3, 6, 10, 15, 20, 25, 30, 40, 50, 60, 75, 90, 110, 130, 150],
   "bands": [["近", 0, 15], ["中近", 15, 35], ["中", 35, 60], ["远", 60, 100], ["超远", 100, 1000]],
   "range_prior": {"median_m": 28, "sigma": 0.85, "floor": 0.04},
