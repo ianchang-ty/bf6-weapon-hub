@@ -1,6 +1,6 @@
 # 配件交换收益率引擎（`lab/`）
 
-> 🌐 **在线直达**：**[打开宽屏配装与策略大厅](https://ianchang-ty.github.io/bf6-weapon-hub/hall.html)** ｜ **[打开手机端单手速查 PWA](https://ianchang-ty.github.io/bf6-weapon-hub/)** ｜ [查看版本迭代归档](./reports/bf6/README.md) ｜ [返回仓库首页](../README.md)
+> 在线页面：[打开宽屏配装大厅](https://ianchang-ty.github.io/bf6-weapon-hub/hall.html) / [打开手机端速查 PWA](https://ianchang-ty.github.io/bf6-weapon-hub/) / [查看版本归档](./reports/bf6/README.md) / [返回仓库首页](../README.md)
 
 一套**不绑定具体游戏**的配装分析引擎。战地 6 是第一个接入的游戏，其他 FPS 只需要提供数据（JSON 表格），不用改代码。
 

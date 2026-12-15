@@ -1,8 +1,8 @@
 # 战地风云 6 · 版本差异报告（2026-11-10 → 2026-12-08）
 
-> 🌐 **快速跳转**：**[打开最新在线宽屏配装大厅](https://ianchang-ty.github.io/bf6-weapon-hub/hall.html)** ｜ **[打开手机端速查版](https://ianchang-ty.github.io/bf6-weapon-hub/)** ｜ [本期完整收益率报告](./YIELD_REPORT.md) ｜ [历史版本归档](../README.md) ｜ [返回仓库首页](../../../../README.md)
+> 在线页面：[打开最新宽屏配装大厅](https://ianchang-ty.github.io/bf6-weapon-hub/hall.html) / [打开手机端速查版](https://ianchang-ty.github.io/bf6-weapon-hub/) / [本期完整收益率报告](./YIELD_REPORT.md) / [历史版本归档](../README.md) / [返回仓库首页](../../../../README.md)
 >
-> 构建 `20261110_1022` → `20261208_1208`。eTTK 越小越快；**Δ 为负代表增强，Δ 为正代表变慢/削弱**。
+> 构建 `20261110_1022` → `20261208_1208`。eTTK 越小越快；Δ 为负代表增强，Δ 为正代表变慢或削弱。
 
 ## 一、实战影响：谁变强、谁变弱、毕业配装变没变
 
@@ -25,7 +25,7 @@
 - **全局共性变动**：新增配件「FML 1.00 倍」（覆盖 62 把枪）；新增配件「侧置热成像」（覆盖 61 把枪）
 
 <details>
-<summary>🔍 <b>展开查看逐把武器的底层解包参数与配件词条变动明细（共 25 把武器）</b></summary>
+<summary><b>展开逐把武器的底层解包参数与配件变动明细（共 25 把武器）</b></summary>
 
 ### EF88
 

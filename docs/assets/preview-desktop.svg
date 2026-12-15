@@ -12,13 +12,13 @@
 
   <!-- 4 Top Tabs (v1.1) -->
   <rect x="516" y="14" width="102" height="28" rx="6" fill="#1B2230" stroke="#263042"/>
-  <text x="567" y="32" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="600">🎯 配装大厅</text>
+  <text x="567" y="32" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="600">配装大厅</text>
   <rect x="624" y="14" width="116" height="28" rx="6" fill="#FF6B2B"/>
-  <text x="682" y="32" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="700">📈 收益率与策略</text>
+  <text x="682" y="32" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="700">收益率与策略</text>
   <rect x="746" y="14" width="100" height="28" rx="6" fill="#1B2230" stroke="#263042"/>
-  <text x="796" y="32" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="600">🔧 自由枪匠</text>
+  <text x="796" y="32" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="600">自由枪匠</text>
   <rect x="852" y="14" width="94" height="28" rx="6" fill="#1B2230" stroke="#263042"/>
-  <text x="899" y="32" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="600">⚖ 双枪PK</text>
+  <text x="899" y="32" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="600">双枪对比</text>
 
   <!-- Left Weapon Sidebar -->
   <rect x="16" y="70" width="268" height="454" rx="10" fill="#131822" stroke="#263042"/>
@@ -64,18 +64,18 @@
   <text x="118" y="377" fill="#94A3B8" font-size="11">机枪</text>
   <text x="38" y="400" fill="#94A3B8" font-size="11">中近压制 · 100发弹链 · 952ms</text>
 
-  <text x="28" y="446" fill="#94A3B8" font-size="10.5">📌 支持「窗口置顶」置于副屏对照，</text>
+  <text x="28" y="446" fill="#94A3B8" font-size="10.5">支持窗口置顶置于副屏对照，</text>
   <text x="28" y="464" fill="#94A3B8" font-size="10.5">不读取游戏内存、不挂钩子、无覆盖层，</text>
-  <text x="28" y="482" fill="#22C55E" font-size="10.5" font-weight="600">与反作弊系统 100% 物理隔离。</text>
+  <text x="28" y="482" fill="#22C55E" font-size="10.5" font-weight="600">独立于游戏进程运行。</text>
 
   <!-- Right Main Workbench: Swap-Yield & Magazine Trade-off -->
   <rect x="298" y="70" width="646" height="454" rx="10" fill="#131822" stroke="#263042"/>
 
   <!-- Sub-mode switch -->
   <rect x="316" y="84" width="286" height="28" rx="7" fill="#FF6B2B"/>
-  <text x="459" y="102" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">🔬 当前武器 · 交换收益率与弹匣 (KORD 6P67)</text>
+  <text x="459" y="102" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">当前武器 · 交换收益率与弹匣 (KORD 6P67)</text>
   <rect x="610" y="84" width="316" height="28" rx="7" fill="#1B2230" stroke="#263042"/>
-  <text x="768" y="102" text-anchor="middle" fill="#F1F5F9" font-size="11">📘 全局配枪逻辑与实战策略（预算·地形·腰射/点射）</text>
+  <text x="768" y="102" text-anchor="middle" fill="#F1F5F9" font-size="11">全局配枪思路与打法说明（预算·地形·腰射/点射）</text>
 
   <!-- KPI Row -->
   <rect x="316" y="122" width="146" height="48" rx="8" fill="#0B0E14" stroke="#263042"/>

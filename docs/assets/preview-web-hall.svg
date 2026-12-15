@@ -13,7 +13,7 @@
   <text x="681" y="34" text-anchor="middle" fill="#E7EAF0" font-size="11" font-weight="700">配装大厅</text>
 
   <rect x="740" y="15" width="76" height="30" rx="8" fill="#171B23" stroke="#2A313F"/>
-  <text x="778" y="34" text-anchor="middle" fill="#E7EAF0" font-size="11">📱 手机版</text>
+  <text x="778" y="34" text-anchor="middle" fill="#E7EAF0" font-size="11">手机版</text>
   <rect x="822" y="15" width="116" height="30" rx="8" fill="#1D2B4A"/>
   <text x="880" y="34" text-anchor="middle" fill="#6EA0FF" font-size="11" font-weight="700">点击直达在线大厅 ↗</text>
 
@@ -51,7 +51,7 @@
 
   <!-- Guide Callout Bottom Left -->
   <rect x="20" y="433" width="250" height="90" rx="10" fill="#171B23" stroke="#2A313F"/>
-  <text x="32" y="454" fill="#6EA0FF" font-size="11" font-weight="700">📘 初始载入「配枪逻辑与策略」导读</text>
+  <text x="32" y="454" fill="#6EA0FF" font-size="11" font-weight="700">初始载入「配枪思路与策略」说明</text>
   <text x="32" y="473" fill="#9AA3B2" font-size="10">• 100点预算分配条 + 配件 ms/点 榜</text>
   <text x="32" y="490" fill="#9AA3B2" font-size="10">• 移动开镜 7× / 跳射 12× 解包散布</text>
   <text x="32" y="507" fill="#9AA3B2" font-size="10">• 0–10m腰射 · 10–40m急停 · 40m+点射</text>
@@ -116,7 +116,7 @@
   <text x="598" y="433" text-anchor="end" fill="#4ADE80" font-size="10" font-weight="700">稳</text>
 
   <rect x="302" y="452" width="304" height="56" rx="8" fill="#14301F"/>
-  <text x="314" y="472" fill="#4ADE80" font-size="11" font-weight="700">未满级优先升级：先白嫖同价制退器</text>
+  <text x="314" y="472" fill="#4ADE80" font-size="11" font-weight="700">未满级优先升级：先换同点数制退器</text>
   <text x="314" y="492" fill="#9AA3B2" font-size="10">#1 双孔制退器 (+0点) → #2 36发弹匣 → #3 宽型握把</text>
 
   <!-- Magazine Trade-off Card -->

@@ -183,11 +183,11 @@ def render(dd: Dict, rd: List[Dict], title: str, cfg: Dict = None) -> str:
     pages = ((cfg or {}).get("pages_url") or "").rstrip("/")
     L = [f"# {title} · 版本差异报告（{dd['old']['date']} → {dd['new']['date']}）", ""]
     if pages:
-        L.append(f"> 🌐 **快速跳转**：**[打开最新在线宽屏配装大厅]({pages}/hall.html)** ｜ "
-                 f"**[打开手机端速查版]({pages}/)** ｜ [本期完整收益率报告](./YIELD_REPORT.md) ｜ "
-                 f"[历史版本归档](../README.md) ｜ [返回仓库首页](../../../../README.md)")
+        L.append(f"> 在线页面：[打开最新宽屏配装大厅]({pages}/hall.html) / "
+                 f"[打开手机端速查版]({pages}/) / [本期完整收益率报告](./YIELD_REPORT.md) / "
+                 f"[历史版本归档](../README.md) / [返回仓库首页](../../../../README.md)")
         L.append(">")
-    L.append(f"> 构建 `{dd['old']['build']}` → `{dd['new']['build']}`。eTTK 越小越快；**Δ 为负代表增强，Δ 为正代表变慢/削弱**。")
+    L.append(f"> 构建 `{dd['old']['build']}` → `{dd['new']['build']}`。eTTK 越小越快；Δ 为负代表增强，Δ 为正代表变慢或削弱。")
     L.append("")
     moved = [r for r in rd if abs(r["d_best_pct"]) >= 0.5 or r["band_old"] != r["band_new"]]
     L.append("## 一、实战影响：谁变强、谁变弱、毕业配装变没变")
@@ -249,7 +249,7 @@ def render(dd: Dict, rd: List[Dict], title: str, cfg: Dict = None) -> str:
         detail_lines.append("")
     if detail_lines:
         L.append("<details>")
-        L.append(f"<summary>🔍 <b>展开查看逐把武器的底层解包参数与配件词条变动明细（共 {changed_count} 把武器）</b></summary>")
+        L.append(f"<summary><b>展开逐把武器的底层解包参数与配件变动明细（共 {changed_count} 把武器）</b></summary>")
         L.append("")
         L.extend(detail_lines)
         L.append("</details>")

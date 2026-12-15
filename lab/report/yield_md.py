@@ -35,18 +35,18 @@ def render(res: Dict, cfg: Dict, is_latest: bool = True) -> str:
     L.append("")
     if pages:
         hall_url = f"{pages}/hall.html" if is_latest else f"{pages}/archive/{meta['build']}/hall.html"
-        L.append(f"> 🌐 **交互式网页版（免安装直开，支持筛选、eTTK 曲线图与流派切换）**："
-                 f"**[打开宽屏收益率与策略大厅]({hall_url})** ｜ **[打开手机端单手速查版]({pages}/)** ｜ "
-                 f"[历史版本归档](../README.md) ｜ [返回仓库首页](../../../../README.md)")
+        L.append(f"> 在线交互版（支持按距离筛选、eTTK 曲线与打法切换）："
+                 f"[打开宽屏收益率大厅]({hall_url}) / [打开手机端速查版]({pages}/) / "
+                 f"[历史版本归档](../README.md) / [返回仓库首页](../../../../README.md)")
         L.append(">")
-    L.append(f"> 数据版本 `{meta['date']}`（构建 `{meta['build']}`），共 **{len(W)} 把**可改装武器。"
+    L.append(f"> 数据版本 `{meta['date']}`（构建 `{meta['build']}`），共 {len(W)} 把可改装武器。"
              f"默认按中等压枪（补偿 {int(P['skill'] * 100)}% 竖直后坐）、上胸半径 {P['target_radius_m']} m 建模；瞄具按个人习惯保留原厂并预留点数。")
     if cfg.get("player_level") is not None:
         L.append(f"> 等级限制：只使用 {cfg['player_level']} 级及以下已解锁的配件。")
     L.append("")
 
     L.append("<details>")
-    L.append("<summary>📖 <b>怎么读这份报告？（eTTK · 优势距离 · ms/点 · 稳/看打法）— 点击展开</b></summary>")
+    L.append("<summary><b>指标说明（eTTK · 优势距离 · ms/点 · 稳/看打法）</b></summary>")
     L.append("")
     L.append("- **eTTK（有效击杀时间，毫秒）**：从开始交战到击杀满血目标的期望用时，计入开镜、子弹飞行、后坐与散布脱靶、控速点射及换弹，**越小越快**。")
     L.append("- **优势距离**：仅看原厂素体在各距离上的 eTTK 与同类中位数对比，比同类越快的距离权重越高；配件收益均按此权重加权，避免给近战枪强堆远射程。")
