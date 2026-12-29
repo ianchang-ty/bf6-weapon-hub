@@ -10,6 +10,7 @@ Usage:
 import gzip
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -174,6 +175,17 @@ def pack(raw_dir=None, yield_path=None):
     open(os.path.join(ROOT, 'mobile-pwa', 'data.js'), 'w', encoding='utf-8').write(
         'window.BF6_DATA=' + mobile_json_str + ';\n'
     )
+    sw_path = os.path.join(ROOT, 'mobile-pwa', 'sw.js')
+    if os.path.exists(sw_path):
+        sw_txt = open(sw_path, encoding='utf-8').read()
+        sw_new = re.sub(
+            r"const CACHE_NAME = '[^']*';",
+            f"const CACHE_NAME = 'bf6-weapon-hub-v2-{build}';",
+            sw_txt,
+            count=1,
+        )
+        if sw_new != sw_txt:
+            open(sw_path, 'w', encoding='utf-8').write(sw_new)
 
     raw_weapons = {}
     for w_entry in mobile_weapons:

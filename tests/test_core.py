@@ -126,6 +126,10 @@ class BundleIntegrityTests(unittest.TestCase):
         self.assertIn("yield_insights", mob)
         self.assertIn("yield_insights", desk)
 
+        with open(os.path.join(ROOT, "mobile-pwa", "sw.js"), encoding="utf-8") as f:
+            sw_txt = f.read()
+        self.assertIn(expected_build, sw_txt, "sw.js CACHE_NAME out of sync with latest build")
+
         for fname in ("index.html", "app.js"):
             with open(os.path.join(ROOT, "mobile-pwa", fname), encoding="utf-8") as f:
                 txt = f.read()

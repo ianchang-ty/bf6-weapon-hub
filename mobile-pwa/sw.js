@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bf6-weapon-hub-v2-20261208';
+const CACHE_NAME = 'bf6-weapon-hub-v2-20261208_1208';
 const ASSETS = [
   './',
   './index.html',

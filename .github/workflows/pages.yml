@@ -25,7 +25,7 @@ jobs:
       id-token: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Run Swap-Yield Engine Unit Tests
         run: python3 -m unittest discover -s tests
@@ -34,6 +34,7 @@ jobs:
         run: |
           mkdir -p _site/archive
           cp -r mobile-pwa/. _site/
+          sed -i "s/const CACHE_NAME = '[^']*'/const CACHE_NAME = 'bf6-weapon-hub-${GITHUB_SHA::7}'/" _site/sw.js
           for HALL in docs/reports/bf6/*/hall.html; do
             BUILD=$(basename "$(dirname "$HALL")")
             mkdir -p "_site/archive/${BUILD}"
@@ -44,13 +45,13 @@ jobs:
           cp "$LATEST_HALL" _site/hall.html
 
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload Pages static bundle
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: "./_site"
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
