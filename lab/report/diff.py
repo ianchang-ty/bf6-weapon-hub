@@ -190,14 +190,14 @@ def render(dd: Dict, rd: List[Dict], title: str, cfg: Dict = None) -> str:
     L.append(f"> 构建 `{dd['old']['build']}` → `{dd['new']['build']}`。eTTK 越小越快；Δ 为负代表增强，Δ 为正代表变慢或削弱。")
     L.append("")
     moved = [r for r in rd if abs(r["d_best_pct"]) >= 0.5 or r["band_old"] != r["band_new"]]
-    L.append("## 一、实战影响：谁变强、谁变弱、毕业配装变没变")
+    L.append("## 一、实战影响：耗时变化与推荐配装调整")
     L.append("")
     L.append("仅列出满配加权 eTTK 变化超过 `0.5%` 或优势距离改变的武器（分数不变的同效配件平替不计入）。")
     L.append("")
     if not moved:
-        L.append("本次更新没有让任何武器的满配 eTTK 变化超过 1%，毕业配装和优势距离也都没变。")
+        L.append("本次更新没有让任何武器的满配 eTTK 变化超过 1%，推荐配装和优势距离均保持不变。")
     else:
-        L.append("| 武器 | 枪种 | 满配加权 eTTK | Δ | 优势距离 | 毕业配装变化 |")
+        L.append("| 武器 | 枪种 | 满配加权 eTTK | Δ | 优势距离 | 推荐配装变化 |")
         L.append("|---|---|---|---|---|---|")
         for r in sorted(moved, key=lambda r: r["d_best_pct"]):
             band = r["band_new"] if r["band_old"] == r["band_new"] else f"{r['band_old']} → {r['band_new']}"

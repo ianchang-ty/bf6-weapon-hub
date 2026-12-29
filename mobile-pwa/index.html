@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'" />
-  <meta name="theme-color" content="#0f131a" />
+  <meta name="theme-color" content="#090d16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="BF6配装" />
-  <title>战地6配装与收益率速查 · BF6 Weapon Hub</title>
+  <meta name="apple-mobile-web-app-title" content="BF6配装参考" />
+  <title>战地风云 6 · 武器配装与数据速查</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -16,82 +16,121 @@
 </head>
 <body>
   <header class="app-header">
-    <div class="header-top">
-      <div class="brand"><span class="brand-dot"></span><span>战地6 · 素体与收益率速查</span></div>
-      <div class="w-title-group">
-        <a id="web-hall-link" class="badge-link hidden" href="./hall.html">宽屏大厅 ↗</a>
-        <span id="meta-tag" class="badge-meta">离线零权限</span>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">BF</span>
+          <div class="brand-text">
+            <span class="brand-title">战地 6 · 配装与数据参考</span>
+            <span id="meta-tag" class="brand-sub">离线零权限</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a id="web-hall-link" class="badge-link hidden" href="./hall.html">
+            <span>宽屏工作台</span>
+            <svg class="ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
+          <button id="theme-toggle" class="icon-btn theme-btn" type="button" aria-label="反转深浅主题" title="反转深浅主题">
+            <svg class="ic theme-ic" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span class="hide-xs">反转主题</span>
+          </button>
+        </div>
       </div>
-    </div>
-    <div id="filter-area">
-      <div class="search-row">
-        <input id="search-box" class="search-input" type="search" placeholder="搜索枪名/代号 (如 Z84M, pkm, M433)..." autocomplete="off" />
-        <select id="tier-sel" class="tier-select" aria-label="强度筛选">
-          <option value="all">全部 Tier</option>
-          <option value="T0">仅 T0</option>
-          <option value="T0T1">T0 + T1</option>
-        </select>
+
+      <div id="filter-area" class="filter-panel">
+        <div class="search-row">
+          <div class="search-wrap">
+            <svg class="ic search-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="search-box" class="search-input" type="search" placeholder="搜索武器名称或代号（如 M433、M277、SCW-10）…" autocomplete="off" />
+          </div>
+          <select id="tier-sel" class="tier-select" aria-label="梯队筛选">
+            <option value="all">全部梯队</option>
+            <option value="T0">仅看 T0</option>
+            <option value="T0T1">T0 + T1</option>
+          </select>
+        </div>
+        <div id="band-chips" class="chip-strip" aria-label="交战距离筛选"></div>
+        <div id="cls-chips" class="chip-strip" aria-label="枪种筛选"></div>
       </div>
-      <div id="band-chips" class="chip-strip"></div>
-      <div id="cls-chips" class="chip-strip"></div>
     </div>
   </header>
 
   <main class="main-container">
     <section id="tab-hall">
       <div class="summary-bar">
-        <span id="count-label">加载中...</span>
-        <span>点选查看交换收益率 · 弹匣取舍 · 升级顺序</span>
+        <span id="count-label" class="count-pill">加载中…</span>
+        <div class="summary-right">
+          <span class="hide-xs">点卡片看详情曲线 · 点右上角翻面速览配件</span>
+          <button id="flip-all-btn" class="mini-action-btn" type="button">全部翻面</button>
+        </div>
       </div>
-      <div id="weapon-cards" class="card-list"></div>
+      <div id="weapon-cards" class="card-list bento-grid"></div>
     </section>
 
     <section id="tab-ttk" class="hidden">
       <div id="ttk-mode-chips" class="chip-strip"></div>
       <div id="ttk-chips" class="chip-strip"></div>
       <div class="summary-bar">
-        <span id="ttk-desc">全自动满配实战 eTTK（含开镜/弹道/脱靶/点射/换弹）</span>
+        <span id="ttk-desc">全自动武器推荐配置期望击杀耗时（含开镜/初速/散布/点射/换弹，数值越低越快）</span>
       </div>
       <div id="ttk-list" class="card-list"></div>
     </section>
 
     <section id="tab-fav" class="hidden">
       <div class="summary-bar">
-        <span id="fav-count">本地收藏（仅保存在本机浏览器）</span>
+        <span id="fav-count">本机收藏（仅保存在当前设备浏览器）</span>
       </div>
-      <div id="fav-cards" class="card-list"></div>
+      <div id="fav-cards" class="card-list bento-grid"></div>
     </section>
 
     <section id="tab-rules" class="hidden">
-      <div id="rules-content"></div>
+      <div id="rules-content" class="rules-stack"></div>
     </section>
   </main>
 
-  <!-- Weapon Detail Bottom Sheet -->
-  <div id="detail-backdrop" class="sheet-backdrop hidden" role="dialog" aria-modal="true">
+  <!-- Animated Weapon Detail Drawer -->
+  <div id="detail-backdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
     <div id="detail-sheet" class="sheet">
+      <div class="sheet-grabber" aria-hidden="true"></div>
       <div class="sheet-header">
-        <div>
+        <div class="sheet-title-wrap">
           <div class="w-title-group">
-            <span id="d-name" class="w-name"></span>
+            <span id="d-name" class="sheet-w-name"></span>
             <span id="d-cls" class="badge-meta"></span>
           </div>
           <div id="d-arch" class="w-cls"></div>
         </div>
         <div class="w-title-group">
-          <button id="d-fav-btn" class="icon-btn" type="button">☆ 收藏</button>
-          <button id="d-close-btn" class="icon-btn" type="button">关闭 ✕</button>
+          <button id="d-fav-btn" class="icon-btn" type="button">收藏</button>
+          <button id="d-close-btn" class="icon-btn" type="button" aria-label="关闭详情">关闭</button>
         </div>
       </div>
       <div id="detail-body" class="sheet-body"></div>
     </div>
   </div>
 
-  <nav class="bottom-nav" aria-label="底部导航">
-    <button class="nav-btn active" data-nav="hall" type="button"><span class="nav-icon">🎯</span><span>配装速查</span></button>
-    <button class="nav-btn" data-nav="ttk" type="button"><span class="nav-icon">⚡</span><span>eTTK天梯</span></button>
-    <button class="nav-btn" data-nav="fav" type="button"><span class="nav-icon">★</span><span>我的收藏</span></button>
-    <button class="nav-btn" data-nav="rules" type="button"><span class="nav-icon">📘</span><span>逻辑与策略</span></button>
+  <nav class="bottom-nav" aria-label="主导航">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-nav="hall" type="button">
+        <svg class="ic nav-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
+        <span>配装参考</span>
+      </button>
+      <button class="nav-btn" data-nav="ttk" type="button">
+        <svg class="ic nav-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>耗时排行</span>
+      </button>
+      <button class="nav-btn" data-nav="fav" type="button">
+        <svg class="ic nav-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>本机收藏</span>
+      </button>
+      <button class="nav-btn" data-nav="rules" type="button">
+        <svg class="ic nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>数据说明</span>
+      </button>
+    </div>
   </nav>
 
   <script src="./data.js"></script>

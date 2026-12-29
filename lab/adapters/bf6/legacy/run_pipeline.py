@@ -143,7 +143,7 @@ def process_one(iw):
                 continue
             for m in w['mods'].get(o['id'], []):
                 if '射击模式' in m[0]:
-                    extra = '（射速提至800RPM，0–9m TTK仅150ms！）' if key == 'vssm' and '全自动' in str(m[2]) else ''
+                    extra = '（射速提至800RPM，0–9m 理论TTK 150ms）' if key == 'vssm' and '全自动' in str(m[2]) else ''
                     fn.append(f"{o['cn']}（{o['cost']}点）→ {m[2]}{extra}")
                 if m[0] == 'CanFireWhileSprinting' and m[2] == 1:
                     fn.append(f"{o['cn']}（{o['cost']}点）→ 允许冲刺直接开火")

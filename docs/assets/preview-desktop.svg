@@ -154,10 +154,10 @@
 
   <!-- Free & Traps Footer -->
   <rect x="316" y="441" width="298" height="66" rx="8" fill="#0B0E14" stroke="#22C55E"/>
-  <text x="328" y="463" fill="#22C55E" font-size="11" font-weight="700">✓ 0 成本免费提速优先换：</text>
+  <text x="328" y="463" fill="#22C55E" font-size="11" font-weight="700">同点数平替优先项：</text>
   <text x="328" y="485" fill="#F1F5F9" font-size="11">枪口 → 双孔制退器 (+0点, -16ms)</text>
 
-  <rect x="628" y="441" width="298" height="66" rx="8" fill="#0B0E14" stroke="#EF4444"/>
-  <text x="640" y="463" fill="#EF4444" font-size="11" font-weight="700">⚠ 常见负收益避坑：</text>
+  <rect x="628" y="441" width="298" height="66" rx="8" fill="#0B0E14" stroke="#F59E0B"/>
+  <text x="640" y="463" fill="#F59E0B" font-size="11" font-weight="700">高代价功能件提醒：</text>
   <text x="640" y="485" fill="#F1F5F9" font-size="11">加长消音器 (+118ms) · 亚音速弹 (+42ms)</text>
 </svg>

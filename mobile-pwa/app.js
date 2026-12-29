@@ -9,6 +9,8 @@
   WEAPONS.forEach((w) => { WMAP[w.key] = w; });
 
   const FAV_STORAGE_KEY = 'bf6_hub_favs_v1';
+  const THEME_STORAGE_KEY = 'bf6_hub_theme_v1';
+
   function loadFavs() {
     try {
       const raw = localStorage.getItem(FAV_STORAGE_KEY);
@@ -22,15 +24,24 @@
     try { localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
   }
 
+  (function initTheme() {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === 'light' || saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    } catch (_) {}
+  })();
+
   const BANDS = [
     { id: 'all', label: '全部距离' },
-    { id: '近', label: '近战 0–15m' },
+    { id: '近', label: '近距 0–15m' },
     { id: '中近', label: '中近 15–35m' },
     { id: '中', label: '中距 35–60m' },
     { id: '远', label: '远距 60m+' }
   ];
   const CLASSES = [
-    { id: 'all', label: '全部' },
+    { id: 'all', label: '全部枪种' },
     { id: 'ar', label: '突击步枪' },
     { id: 'carbine', label: '卡宾枪' },
     { id: 'smg', label: '冲锋枪' },
@@ -42,14 +53,14 @@
   ];
 
   const TERRAIN_GUIDE = {
-    ar: ['街区、半开阔地、据点外围中距通道', '先占掩体，在核心距离内开火，打完换位', '室内贴脸硬拼冲锋/霰弹；开阔地与狙对枪'],
-    carbine: ['建筑群边缘、楼梯口、巷战推进路线', '跟队推进抢先手，近中距离灵活接敌', '长视野无掩体开阔地'],
-    smg: ['室内、隧道、窄巷、据点内部', '绕侧翼抢先手，10m内腰射横移，打完立撤', '40m以上开阔长直道对枪'],
-    lmg: ['走廊长街尽头、防守据点、高台窗口', '提前架枪封锁通道，靠大弹链拖垮对手换弹', '无准备冲点或被侧翼贴脸'],
-    dmr: ['中远距高点、二线侧翼掩体后', '控速稳定点射（留回正间隔），压制步枪射程外', '近距遭遇战（无腰射优势）'],
-    sniper: ['制高点、侧翼远端观察位', '卡准胸口一枪死甜区，开几枪即换位防反狙', '同点久趴或中近距硬刚全自动'],
-    shotgun: ['室内、门口、拐角、楼梯转角', '卡必经门口贴脸一击脱离', '任何开阔地带'],
-    sidearm: ['主武器打空急救、转角补枪', '来不及换弹时切出收残血', '当作主武器正面抗线']
+    ar: ['街区掩体带、据点外围中距通道', '依托掩体在核心区间接敌，打完换位', '室内贴脸拼冲锋/霰弹，或开阔地对狙'],
+    carbine: ['建筑边缘、楼梯走廊、巷战推进线', '跟队推进抢近中距先手，衔接轻快', '长视野开阔地持续对枪'],
+    smg: ['室内房区、地下通道、窄巷据点内', '绕侧翼抢先手，10m 内腰射横移速撤', '40m 以上长直道正面拼步枪与机枪'],
+    lmg: ['长走廊尽头、防守据点、窗口高台', '提前架枪封锁，靠大弹容压制换弹空档', '无预瞄冲点或在窄转角被贴身'],
+    dmr: ['中远距高点、二线掩体后、开阔侧翼', '控速单点留回正间隔，压制步枪衰减区外', '近身遭遇战（腰射容错低）'],
+    sniper: ['远端制高点、侧翼观察位、长封锁线', '卡胸口甜区选位，开几枪主动换位', '同点久留或中近距拼全自动'],
+    shotgun: ['室内门框、楼梯拐角、必经窄口', '卡近身盲区一击脱离，掩体遮挡间隙', '缺乏掩体的开阔地带'],
+    sidearm: ['主武器打空救急、转角补残血', '来不及换弹时切出收尾，退回掩体', '满血正面抗线或中远距对枪']
   };
 
   const state = {
@@ -64,6 +75,8 @@
     sheetMode: 'yield',
     openRole: null,
     yieldRoleIdx: -1,
+    allFlipped: false,
+    flippedKeys: {},
     favs: loadFavs()
   };
 
@@ -122,45 +135,175 @@
     }).sort((a, b) => sortScore(a, state.band) - sortScore(b, state.band));
   }
 
+  function buildQuickCopyText(w) {
+    if (w.yield) {
+      const y = w.yield;
+      const title = '优势区间(' + ((y.pf && y.pf.best_band) || '') + ')';
+      return '【战地6配装参考】' + w.name + ' · ' + title + ' (eTTK ' + fmt(y.s0) + '→' + fmt(y.s1) + 'ms, 缩短' + fmt(y.g, 1) + '%)\n' +
+        '推荐配件：' + ((y.it || []).map((x) => x[0] + '-' + x[1] + '(' + fmt(x[2]) + ')').join(' / ') || '保留原厂') + '\n' +
+        '过渡顺序：' + ((y.path || []).map((p, i) => '#' + (i + 1) + ' ' + p[0] + '→' + p[1]).join('，') || '保留原厂');
+    }
+    const rk = (w.meta && w.meta.primary_role) || Object.keys(w.builds)[0];
+    const bd = w.builds[rk];
+    return '【战地6配装参考】' + w.name + ' · ' + bd.rc + ' (' + bd.c + '/' + w.budget + '点)\n' +
+      '推荐配件：' + (bd.it || []).map((x) => x.slot_cn + '-' + x.cn + '(' + x.cost + ')').join(' / ');
+  }
+
+  function jumpToPeerBand(bandId, clsId) {
+    state.openKey = null;
+    renderSheet();
+    state.nav = 'hall';
+    state.q = '';
+    const sb = document.getElementById('search-box');
+    if (sb) sb.value = '';
+    if (bandId && BANDS.some((b) => b.id === bandId)) state.band = bandId;
+    if (clsId) state.cls = clsId;
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+
+  function jumpToWeaponByNameOrKey(token) {
+    const found = WEAPONS.find((w) => w.key === token || w.name === token);
+    if (!found) return;
+    state.nav = 'hall';
+    state.band = 'all';
+    state.cls = 'all';
+    state.q = '';
+    const sb = document.getElementById('search-box');
+    if (sb) sb.value = '';
+    renderAll();
+    openWeaponSheet(found.key);
+  }
+
   function cardHtml(w, bandForTier) {
     const t = getTier(w, bandForTier) || 'T2';
     const y = w.yield;
     const bp0 = w.bp && w.bp[0];
     let rightInfo = '';
+    let speedPct = 65;
     if (w.clsId === 'sniper') {
-      rightInfo = '甜区 ' + (w.sweet_spot || '无') + (y ? ' · eTTK ' + Math.round(y.s1) + 'ms' : '');
+      rightInfo = '甜区 ' + (w.sweet_spot || '无') + (y ? ' · ' + Math.round(y.s1) + 'ms' : '');
+      speedPct = 78;
     } else if (y) {
-      rightInfo = '满配 ' + Math.round(y.s1) + 'ms (快' + fmt(y.g, 1) + '%)';
+      rightInfo = Math.round(y.s1) + 'ms · -' + fmt(y.g, 1) + '%';
+      speedPct = Math.max(24, Math.min(96, Math.round(108 - (y.s1 - 450) / 14)));
     } else {
       rightInfo = Math.round(w.base.rpm) + 'RPM · ' + (bp0 ? bp0.btk + '枪/' + bp0.ttk + 'ms' : '');
     }
     const bestBand = (y && y.pf && y.pf.best_band) || ((w.meta && w.meta.best) || '近');
-    const coreTxt = (y && y.pf && y.pf.core && y.pf.core[0] != null) ? (' · 核心 ' + y.pf.core[0] + '–' + y.pf.core[1] + 'm') : '';
-    const favMark = state.favs.indexOf(w.key) !== -1 ? ' ★' : '';
-    return '<div class="w-card" data-wkey="' + esc(w.key) + '">' +
-      '<div class="w-card-head">' +
-        '<div class="w-title-group">' +
-          '<span class="tier-pill tier-' + esc(t) + '">' + esc(t) + '</span>' +
-          '<span class="w-name">' + esc(w.name + favMark) + '</span>' +
-          '<span class="w-cls">' + esc(w.cls) + '</span>' +
+    const coreTxt = (y && y.pf && y.pf.core && y.pf.core[0] != null) ? (y.pf.core[0] + '–' + y.pf.core[1] + 'm') : ((w.meta && w.meta.arch) || '');
+    const isFav = state.favs.indexOf(w.key) !== -1;
+    const isFlipped = !!(state.allFlipped || state.flippedKeys[w.key]);
+
+    let backSlotsHtml = '';
+    let backPrioTxt = '原厂配置已较均衡，按需选配瞄具';
+    let costLabel = '';
+    if (y) {
+      const nonStock = (y.it || []).filter((it) => !it[3]);
+      const showItems = (nonStock.length ? nonStock : (y.it || [])).slice(0, 5);
+      backSlotsHtml = showItems.map((it) => '<span class="back-slot-tag">' + esc(it[0] + '·' + it[1]) + '</span>').join('');
+      if (y.path && y.path.length) {
+        backPrioTxt = '先换：' + y.path.slice(0, 2).map((p, i) => '#' + (i + 1) + ' ' + p[0] + '→' + p[1]).join(' · ');
+      }
+      costLabel = fmt(y.cost) + '/' + fmt(y.bud) + '点';
+    } else {
+      const rk = (w.meta && w.meta.primary_role) || Object.keys(w.builds)[0];
+      const bd = w.builds[rk];
+      backSlotsHtml = (bd.it || []).slice(0, 5).map((it) => '<span class="back-slot-tag">' + esc(it.slot_cn + '·' + it.cn) + '</span>').join('');
+      costLabel = bd.c + '/' + w.budget + '点';
+    }
+
+    return '<div class="w-flip-scene">' +
+      '<div class="w-flip-card' + (isFlipped ? ' is-flipped' : '') + '" data-fcard="' + esc(w.key) + '">' +
+        '<div class="w-face w-face-front" data-open-key="' + esc(w.key) + '">' +
+          '<div class="w-card-head">' +
+            '<div class="w-title-group">' +
+              '<span class="tier-pill tier-' + esc(t) + '">' + esc(t) + '</span>' +
+              '<span class="w-name">' + esc(w.name) + '</span>' +
+              (isFav ? '<span class="fav-dot">已藏</span>' : '') +
+              '<span class="w-cls">' + esc(w.cls) + '</span>' +
+            '</div>' +
+            '<div class="w-title-group">' +
+              '<span class="dist-tag">优：' + esc(bestBand) + '</span>' +
+              '<button type="button" class="flip-chip-btn" data-flip-key="' + esc(w.key) + '" aria-label="翻面速览配件">翻面</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="w-card-sub">' +
+            '<span>核心 ' + esc(coreTxt) + '</span>' +
+            '<span class="mono pos">' + esc(rightInfo) + '</span>' +
+          '</div>' +
+          '<svg class="bar-svg" viewBox="0 0 100 5" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-mod" x="0" y="0" width="' + speedPct + '" height="5"/></svg>' +
         '</div>' +
-        '<span class="dist-tag">优: ' + esc(bestBand) + '</span>' +
-      '</div>' +
-      '<div class="w-card-sub">' +
-        '<span>' + esc(((w.meta && w.meta.arch) || '') + coreTxt) + '</span>' +
-        '<span class="mono">' + esc(rightInfo) + '</span>' +
+
+        '<div class="w-face w-face-back">' +
+          '<div class="w-card-head">' +
+            '<div class="w-title-group">' +
+              '<span class="w-name">' + esc(w.name) + '</span>' +
+              '<span class="badge-meta">' + esc(costLabel) + '</span>' +
+            '</div>' +
+            '<button type="button" class="flip-chip-btn" data-flip-key="' + esc(w.key) + '">正面</button>' +
+          '</div>' +
+          '<div class="back-slots">' + backSlotsHtml + '</div>' +
+          '<div class="back-prio">' + esc(backPrioTxt) + '</div>' +
+          '<div class="back-actions">' +
+            '<button type="button" class="back-btn" data-qcopy="' + esc(w.key) + '">复制</button>' +
+            '<button type="button" class="back-btn" data-qpeer="' + esc(bestBand) + '">同距竞品</button>' +
+            '<button type="button" class="back-btn primary" data-open-key="' + esc(w.key) + '">曲线与弹匣</button>' +
+          '</div>' +
+        '</div>' +
       '</div>' +
     '</div>';
   }
 
+  function openWeaponSheet(key) {
+    state.openKey = key;
+    state.openRole = null;
+    state.yieldRoleIdx = -1;
+    renderSheet();
+  }
+
   function bindCards(container) {
-    container.querySelectorAll('[data-wkey]').forEach((el) => {
-      el.addEventListener('click', () => {
-        state.openKey = el.getAttribute('data-wkey');
-        state.openRole = null;
-        state.yieldRoleIdx = -1;
-        renderSheet();
+    container.querySelectorAll('[data-flip-key]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const k = btn.getAttribute('data-flip-key');
+        const card = container.querySelector('[data-fcard="' + k + '"]');
+        if (card) {
+          const next = !card.classList.contains('is-flipped');
+          card.classList.toggle('is-flipped', next);
+          state.flippedKeys[k] = next;
+        }
       });
+    });
+
+    container.querySelectorAll('[data-qcopy]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const w = WMAP[btn.getAttribute('data-qcopy')];
+        if (!w) return;
+        const txt = buildQuickCopyText(w);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => {
+            btn.textContent = '已复制';
+            setTimeout(() => { btn.textContent = '复制'; }, 1300);
+          });
+        }
+      });
+    });
+
+    container.querySelectorAll('[data-qpeer]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        jumpToPeerBand(btn.getAttribute('data-qpeer'), 'all');
+      });
+    });
+
+    container.querySelectorAll('[data-open-key]').forEach((el) => {
+      el.addEventListener('click', () => { openWeaponSheet(el.getAttribute('data-open-key')); });
+    });
+
+    container.querySelectorAll('[data-wkey]').forEach((el) => {
+      el.addEventListener('click', () => { openWeaponSheet(el.getAttribute('data-wkey')); });
     });
   }
 
@@ -184,9 +327,14 @@
 
   function renderHall() {
     const list = filterList(WEAPONS);
-    document.getElementById('count-label').textContent = '共匹配 ' + list.length + ' 把武器';
+    document.getElementById('count-label').textContent = '匹配 ' + list.length + ' 把武器';
+    const flipAllBtn = document.getElementById('flip-all-btn');
+    if (flipAllBtn) {
+      flipAllBtn.textContent = state.allFlipped ? '恢复正面' : '全部翻面';
+      flipAllBtn.classList.toggle('active', state.allFlipped);
+    }
     const wrap = document.getElementById('weapon-cards');
-    wrap.innerHTML = list.length ? list.map((w) => cardHtml(w, state.band)).join('') : '<div class="mini-box">无匹配武器，请调整上方筛选条件</div>';
+    wrap.innerHTML = list.length ? list.map((w) => cardHtml(w, state.band)).join('') : '<div class="mini-box">无匹配武器，请调整上方距离或枪种条件</div>';
     bindCards(wrap);
   }
 
@@ -194,8 +342,8 @@
     const mChips = document.getElementById('ttk-mode-chips');
     if (YMETA) {
       const modes = [
-        { id: 'ettk', label: '📈 满配实战 eTTK（含脱靶/点射/换弹）' },
-        { id: 'raw', label: '⚡ 素体理论纯 TTK（100%命中）' }
+        { id: 'ettk', label: '推荐配置期望 eTTK（含散布/点射/换弹）' },
+        { id: 'raw', label: '素体纯理论 TTK（100% 命中）' }
       ];
       mChips.innerHTML = modes.map((m) =>
         '<button type="button" class="chip' + (state.ttkMode === m.id ? ' active' : '') + '" data-tm="' + m.id + '">' + esc(m.label) + '</button>'
@@ -208,12 +356,12 @@
     }
 
     document.getElementById('ttk-desc').textContent = state.ttkMode === 'ettk'
-      ? '全自动满配实战 eTTK（60%压枪补偿 · 计入开镜/弹道/散布/点射/换弹，越低越快）'
-      : '全自动素体 100HP 上胸理论 TTK（仅计射速与初速飞行延迟）';
+      ? '全自动推荐配置期望耗时（60% 压枪基准 · 越低越快 · 点击查看单枪配件）'
+      : '全自动素体 100 血上胸理论耗时（仅计射速与初速延迟）';
 
     const tChips = document.getElementById('ttk-chips');
     const tbands = [
-      { id: '近', label: '近战 0–15m' },
+      { id: '近', label: '近距 0–15m' },
       { id: '中近', label: '中近 15–35m' },
       { id: '中', label: '中距 35–60m' },
       { id: '远', label: '远距 60m+' }
@@ -245,7 +393,7 @@
           '</div>' +
           '<span class="mono"><strong>' + Math.round(val) + ' ms</strong></span>' +
         '</div>' +
-        '<svg class="bar-svg" viewBox="0 0 100 6" preserveAspectRatio="none"><rect class="bar-mod" x="0" y="0" width="' + wPct + '" height="6"/></svg>' +
+        '<svg class="bar-svg" viewBox="0 0 100 5" preserveAspectRatio="none"><rect class="bar-mod" x="0" y="0" width="' + wPct + '" height="5"/></svg>' +
       '</div>';
     }).join('');
     bindCards(listEl);
@@ -257,14 +405,15 @@
     const wrap = document.getElementById('fav-cards');
     wrap.innerHTML = favWeapons.length
       ? favWeapons.map((w) => cardHtml(w, 'all')).join('')
-      : '<div class="mini-box">暂无收藏武器。点击任意武器卡片右上角「☆ 收藏」即可加入此处，方便对局中秒查。</div>';
+      : '<div class="mini-box">暂无收藏武器。打开任意武器详情后点击右上角「收藏」即可收纳于此。</div>';
     bindCards(wrap);
   }
 
+  /* ---------- Progressive Bento Flip Cards for Data Guide Tab ---------- */
   function renderRules() {
     const el = document.getElementById('rules-content');
     if (!YINSIGHTS) {
-      el.innerHTML = '<div class="rule-card"><h3>配枪法则</h3><p>常规配件不改变伤害衰减距离，优先按素体优势距离补齐握把与弹匣。</p></div>';
+      el.innerHTML = '<div class="rule-card"><h3>配装参考说明</h3><p>常规配件不改变伤害衰减分段，建议围绕原厂优势射程优先配置握把与弹匣。</p></div>';
       return;
     }
     const I = YINSIGHTS;
@@ -273,107 +422,137 @@
     const dim = I.dim || {};
     const mg = I.mags || {};
 
-    const allocHtml = (I.alloc || []).map((a) => {
+    const allocBars = (I.alloc || []).slice(0, 6).map((a) => {
       const bud = a.budget || 100;
       const segs = [['瞄具预留', a.reserved]].concat(a.parts || []);
       let x = 0;
       const rects = segs.map((s, idx) => {
         const w = (100 * s[1]) / bud;
         if (w <= 0.3) return '';
-        const r = '<rect class="seg-c' + (idx % 8) + '" x="' + x.toFixed(2) + '" y="0" width="' + w.toFixed(2) + '" height="12"/>';
+        const r = '<rect class="seg-c' + (idx % 8) + '" x="' + x.toFixed(2) + '" y="0" width="' + w.toFixed(2) + '" height="10"/>';
         x += w;
         return r;
       }).join('');
-      const top3 = (a.parts || []).slice(0, 3).map((p) => p[0] + ' ' + Math.round(p[1])).join(' · ');
-      const rem = a.unused >= 3 ? (' · 平均余 ' + Math.round(a.unused) + '点') : '';
+      const top2 = (a.parts || []).slice(0, 2).map((p) => p[0] + Math.round(p[1])).join(' · ');
       return '<div class="mini-box">' +
-        '<div class="mini-box-row"><strong>' + esc(a.cls_name) + ' (' + a.n + '把)</strong><span class="w-cls mono">' + esc(top3 + rem) + '</span></div>' +
-        '<svg class="alloc-svg" viewBox="0 0 100 12" preserveAspectRatio="none">' + rects + '</svg>' +
+        '<div class="mini-box-row"><strong>' + esc(a.cls_name) + '</strong><span class="w-cls mono">' + esc(top2) + '</span></div>' +
+        '<svg class="alloc-svg" viewBox="0 0 100 10" preserveAspectRatio="none">' + rects + '</svg>' +
       '</div>';
     }).join('');
 
-    const topRows = (T.top || []).slice(0, 8).map((item) =>
-      '<tr><td>' + esc(item[0][0]) + '</td><td><strong>' + esc(item[0][1]) + '</strong></td><td class="r mono pos">' + fmt(item[1], 1) + '</td><td class="r mono">' + item[2] + '</td></tr>'
-    ).join('');
-    const freeStr = (T.free || []).slice(0, 4).map((x) => x[0][1] + '(' + x[0][0] + '·' + x[1] + '把)').join('、');
+    const topPills = (T.top || []).slice(0, 6).map((item) =>
+      '<span class="pill pill-good mono">' + esc(item[0][1]) + ' ' + fmt(item[1], 1) + 'ms/点</span>'
+    ).join(' ');
+    const freeStr = (T.free || []).slice(0, 4).map((x) => x[0][0] + '·' + x[0][1] + '(' + x[1] + '把)').join('、');
     const worstStr = (T.worst || []).slice(0, 4).map((x) => x[0][1] + '(+' + Math.round(x[1]) + 'ms)').join('、');
 
     const ratio = (a, b) => (F[a] && F[b]) ? Math.round(F[a] / F[b]) + '×' : '—';
     const pctDelta = (a, b) => (F[a] && F[b]) ? ((F[a] / F[b] >= 1 ? '+' : '') + Math.round((F[a] / F[b] - 1) * 100) + '%') : '—';
 
-    const terrainRows = (I.rules || []).map((r) => {
-      const tr = TERRAIN_GUIDE[r.cls] || ['—', '—', '—'];
-      const core = (r.core && r.core[0] != null) ? (r.core[0] + '–' + r.core[1] + 'm') : '—';
+    const clsJumpBoxes = (I.rules || []).slice(0, 6).map((r) => {
+      const core = (r.core && r.core[0] != null) ? (r.core[0] + '–' + r.core[1] + 'm') : '甜区';
+      const topBtns = (r.top || []).slice(0, 2).map((wn) =>
+        '<button type="button" class="jump-tag-btn" data-jweapon="' + esc(wn) + '">' + esc(wn) + '</button>'
+      ).join(' ');
       return '<div class="mini-box">' +
-        '<div class="mini-box-row"><strong>' + esc(r.cls_name) + ' · 核心 ' + esc(core) + '</strong><span class="pill pill-blue">' + esc((r.top || []).slice(0, 2).join(' / ')) + '</span></div>' +
-        '<div class="prio-steps"><strong>地形：</strong>' + esc(tr[0]) + '<br/><strong>打法：</strong>' + esc(tr[1]) + '<br/><strong>避忌：</strong>' + esc(tr[2]) + '</div>' +
+        '<div class="mini-box-row"><button type="button" class="jump-tag-btn" data-jcls="' + esc(r.cls) + '">' + esc(r.cls_name) + ' ↗</button><span class="w-cls mono">' + esc(core) + '</span></div>' +
+        '<div class="prio-steps">' + topBtns + '</div>' +
       '</div>';
     }).join('');
 
+    const terrainBack = (I.rules || []).slice(0, 4).map((r) => {
+      const tr = TERRAIN_GUIDE[r.cls] || ['—', '—', '—'];
+      return '<li><strong>' + esc(r.cls_name) + '：</strong>' + esc(tr[0]) + '；' + esc(tr[1]) + '。</li>';
+    }).join('');
+
     el.innerHTML =
-      '<div class="rule-card">' +
-        '<h3><span>一、配枪逻辑与 100 点预算分配</span><span class="pill pill-blue">解包数据</span></h3>' +
-        '<p>本工具将开镜、弹道飞行、后坐与散布脱靶、换弹全部折算为<strong>优势距离加权有效击杀时间 eTTK (ms)</strong>，用 <strong>ms/点</strong> 衡量每件配件的真实交换收益率：</p>' +
-        '<div class="card-list">' + allocHtml + '</div>' +
-        '<ul>' +
-          '<li><strong>下挂是第一大头（全自动均花 30–34 点）：</strong>握把直接决定连射后坐残差与开镜过渡，是中近距压住 eTTK 的核心。</li>' +
-          '<li><strong>弹匣按持续交战取舍：</strong>中远距不需频繁转点且一匣常需应对多名目标，' + (mg.n || 44) + ' 把全自动中有 <strong>' + (mg.bigger || 30) + ' 把</strong>满配优选扩容弹匣；而纯 0–15m 贴脸图有 <strong>' + (mg.compact_close || 42) + ' 把</strong>小弹匣最快。</li>' +
-          '<li><strong>狙击枪余点无需强凑：</strong>核心质变件为<strong>瞄具瞄准枪栓 (DLC 枪栓，30点开镜直拉)</strong>，平均剩余约 14 点强装负面配件反而变慢。</li>' +
-        '</ul>' +
-      '</div>' +
-
-      '<div class="rule-card">' +
-        '<h3><span>二、高交换收益率配件榜与边际递减</span><span class="pill pill-good">ms/点</span></h3>' +
-        '<div class="table-wrap"><table class="data-tbl"><thead><tr><th>槽位</th><th>配件类型</th><th class="r">平均 ms/点</th><th class="r">覆盖数</th></tr></thead><tbody>' + topRows + '</tbody></table></div>' +
-        '<ul>' +
-          '<li><strong>先白嫖 0 成本升级：</strong>' + T.n_auto + ' 把全自动中有 <strong>' + T.has_free + ' 把</strong>不加点即可提速，常见：' + esc(freeStr) + '。</li>' +
-          '<li><strong>边际递减规律：</strong>仅做免费替换即可拿到总提升的 <strong>' + (dim['0'] || 26) + '%</strong>；花掉一半新增预算即可拿到 <strong>' + (dim['50'] || 71) + '%</strong>，未满级无需焦虑。</li>' +
-          '<li><strong>常见负收益陷阱：</strong>' + esc(worstStr) + '（除非刚需隐蔽开火，否则正面交火显著拖慢 eTTK）。</li>' +
-          '<li><strong>压枪灵敏度：</strong>约 <strong>' + ((I.stab && I.stab.stable_pct) || 56) + '%</strong> 非原厂毕业件在弱/中/强三档压枪下均稳居最优（标记为「稳」）。</li>' +
-        '</ul>' +
-      '</div>' +
-
-      '<div class="rule-card">' +
-        '<h3><span>三、腰射、移动开镜还是跳射？</span><span class="pill pill-warn">姿态散布</span></h3>' +
-        '<div class="grid-3">' +
-          '<div class="mini-box"><span class="w-cls">开镜 · 站定</span><div class="kpi-val mono">' + fmt(F.ads_stand, 2) + '°</div><span class="pill pill-muted">精准基准</span></div>' +
-          '<div class="mini-box"><span class="w-cls">开镜 · 移动</span><div class="kpi-val mono warn-txt">' + fmt(F.ads_move, 2) + '°</div><span class="pill pill-warn">放大 ' + esc(ratio('ads_move', 'ads_stand')) + '</span></div>' +
-          '<div class="mini-box"><span class="w-cls">开镜 · 跳跃</span><div class="kpi-val mono neg">' + fmt(F.ads_jump, 2) + '°</div><span class="pill pill-bad">恶化 ' + esc(ratio('ads_jump', 'ads_stand')) + '</span></div>' +
-          '<div class="mini-box"><span class="w-cls">腰射 · 站定</span><div class="kpi-val mono">' + fmt(F.hip_stand, 2) + '°</div><span class="pill pill-muted">近战基准</span></div>' +
-          '<div class="mini-box"><span class="w-cls">腰射 · 蹲/趴</span><div class="kpi-val mono pos">' + fmt(F.hip_crouch, 2) + '° / ' + fmt(F.hip_prone, 2) + '°</div><span class="pill pill-good">' + esc(pctDelta('hip_crouch', 'hip_stand')) + ' / ' + esc(pctDelta('hip_prone', 'hip_stand')) + '</span></div>' +
-          '<div class="mini-box"><span class="w-cls">腰射 · 跳跃</span><div class="kpi-val mono neg">' + fmt(F.hip_jump, 2) + '°</div><span class="pill pill-bad">' + esc(pctDelta('hip_jump', 'hip_stand')) + '</span></div>' +
+      // Flip Card 1: Budget Allocation
+      '<div class="w-flip-scene"><div class="w-flip-card" data-rcard="1">' +
+        '<div class="w-face w-face-front rule-card">' +
+          '<h3><span>1. 100 点预算主要去向</span><button type="button" class="flip-chip-btn" data-rflip="1">翻面看要点</button></h3>' +
+          '<div class="grid-2">' + allocBars + '</div>' +
         '</div>' +
-        '<ul>' +
-          '<li><strong>0–10m 纯腰射 + 横移/滑蹲：</strong>省去 200–300ms 开镜时间，全部全自动武器 10m 内腰射 eTTK 均快于开镜；下蹲可再缩减 25% 腰射散布。</li>' +
-          '<li><strong>10–40m 急停或蹲下开镜：</strong>移动开镜首发散布暴涨至站定的 ' + esc(ratio('ads_move', 'ads_stand')) + '，中距对枪务必停步或卡掩体小碎步急停射击。</li>' +
-          '<li><strong>严禁跳着开火：</strong>跳跃开镜散布恶化 ' + esc(ratio('ads_jump', 'ads_stand')) + '、腰射恶化 ' + esc(pctDelta('hip_jump', 'hip_stand')) + '；跳跃仅用于过拐角拉扯破准星，落地瞬间再开火。</li>' +
-          '<li><strong>40–50m 起改控速点射：</strong>全自动在 40–50m 外以约 0.18–0.22s/发（每秒 4–5 发）点射让后坐与散布回正，比按死连射更快击杀。</li>' +
-        '</ul>' +
-      '</div>' +
+        '<div class="w-face w-face-back rule-card">' +
+          '<h3><span>1. 预算分配三条参考</span><button type="button" class="flip-chip-btn" data-rflip="1">返回分布</button></h3>' +
+          '<ul>' +
+            '<li><strong>下挂占比最高（均 30–34 点）：</strong>握把同时改善连射后坐与开镜衔接。</li>' +
+            '<li><strong>弹匣看跑图节奏：</strong>' + (mg.n || 44) + ' 把全自动中 ' + (mg.bigger || 30) + ' 把中远推荐扩容；0–15m 近战图 ' + (mg.compact_close || 42) + ' 把小弹匣更快。</li>' +
+            '<li><strong>栓狙留空余点：</strong>换出 30 点直拉枪栓后余点无需强凑负面枪口。</li>' +
+          '</ul>' +
+        '</div>' +
+      '</div></div>' +
 
-      '<div class="rule-card">' +
-        '<h3><span>四、各枪种地形选择与交战策略</span><span class="pill pill-muted">实战法则</span></h3>' +
-        '<div class="card-list">' + terrainRows + '</div>' +
-        '<ul>' +
-          '<li><strong>先手预瞄大于一切配件：</strong>满配平均比原厂快约 12–18%，晚开火 200ms 即可抹平全部配件优势。只在武器核心区间内主动开第一枪。</li>' +
-          '<li><strong>赢下一对一后先进掩体再换弹：</strong>防第三方补枪；中远距架点保持弹匣过半。</li>' +
-        '</ul>' +
-      '</div>' +
+      // Flip Card 2: High-Yield & Swaps
+      '<div class="w-flip-scene"><div class="w-flip-card" data-rcard="2">' +
+        '<div class="w-face w-face-front rule-card">' +
+          '<h3><span>2. 高性价比配件与前段收益</span><button type="button" class="flip-chip-btn" data-rflip="2">平替与提醒</button></h3>' +
+          '<p>单点缩短毫秒靠前类型：</p><div class="back-slots">' + topPills + '</div>' +
+          '<div class="mag-mini-box"><span>0点平替拿 <strong>' + (dim['0'] || 26) + '%</strong> · 一半预算拿 <strong>' + (dim['50'] || 71) + '%</strong> 提升</span><span class="pill pill-good">前段集中</span></div>' +
+        '</div>' +
+        '<div class="w-face w-face-back rule-card">' +
+          '<h3><span>2. 零成本平替与高代价提醒</span><button type="button" class="flip-chip-btn" data-rflip="2">返回排行</button></h3>' +
+          '<ul>' +
+            '<li><strong>0 点同价提速（' + T.has_free + '/' + T.n_auto + ' 把可用）：</strong>' + esc(freeStr) + '。</li>' +
+            '<li><strong>高代价功能件：</strong>' + esc(worstStr) + '（正面交火变慢，按隐蔽需求取舍）。</li>' +
+            '<li><strong>控枪通用件：</strong>约 ' + ((I.stab && I.stab.stable_pct) || 56) + '% 推荐件在三档压枪下均占优。</li>' +
+          '</ul>' +
+        '</div>' +
+      '</div></div>' +
 
-      '<div class="rule-card">' +
-        '<h3><span>五、最小权限与离线隐私边界</span><span class="pill pill-good">0 权限</span></h3>' +
-        '<ul>' +
-          '<li><strong>零系统权限：</strong>Android 版不申请 <code>INTERNET</code> 等任何系统权限；PWA 启用严格同源 CSP，无外链与统计脚本，断网/飞行模式可用。</li>' +
-        '</ul>' +
-      '</div>';
+      // Flip Card 3: Stance Spread & Fire Rhythm
+      '<div class="w-flip-scene"><div class="w-flip-card" data-rcard="3">' +
+        '<div class="w-face w-face-front rule-card">' +
+          '<h3><span>3. 开火姿态与散布倍数</span><button type="button" class="flip-chip-btn" data-rflip="3">射击节奏</button></h3>' +
+          '<div class="grid-2">' +
+            '<div class="mini-box"><span class="w-cls">静止开镜</span><div class="kpi-val mono">' + fmt(F.ads_stand, 2) + '°</div><span class="pill pill-muted">精准基准</span></div>' +
+            '<div class="mini-box"><span class="w-cls">移动开镜</span><div class="kpi-val mono warn-txt">' + fmt(F.ads_move, 2) + '°</div><span class="pill pill-warn">放大 ' + esc(ratio('ads_move', 'ads_stand')) + '</span></div>' +
+            '<div class="mini-box"><span class="w-cls">跳跃开镜</span><div class="kpi-val mono neg">' + fmt(F.ads_jump, 2) + '°</div><span class="pill pill-bad">放大 ' + esc(ratio('ads_jump', 'ads_stand')) + '</span></div>' +
+            '<div class="mini-box"><span class="w-cls">蹲/趴腰射</span><div class="kpi-val mono pos">' + fmt(F.hip_crouch, 2) + '°</div><span class="pill pill-good">' + esc(pctDelta('hip_crouch', 'hip_stand')) + ' / ' + esc(pctDelta('hip_prone', 'hip_stand')) + '</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="w-face w-face-back rule-card">' +
+          '<h3><span>3. 各距离开火节奏参考</span><button type="button" class="flip-chip-btn" data-rflip="3">返回角度</button></h3>' +
+          '<ul>' +
+            '<li><strong>0–10m 腰射横移/滑蹲：</strong>省去 200ms+ 开镜动作，近身快于开镜。</li>' +
+            '<li><strong>10–40m 停步或秒蹲开镜：</strong>规避移动开镜 ' + esc(ratio('ads_move', 'ads_stand')) + ' 首发散布放大。</li>' +
+            '<li><strong>40–50m+ 短点射：</strong>约 0.18–0.22s/发控速回正，远距快于按住连射。</li>' +
+          '</ul>' +
+        '</div>' +
+      '</div></div>' +
+
+      // Flip Card 4: Class Direct Jump & Terrain
+      '<div class="w-flip-scene"><div class="w-flip-card" data-rcard="4">' +
+        '<div class="w-face w-face-front rule-card">' +
+          '<h3><span>4. 枪种代表（点击直跳配装）</span><button type="button" class="flip-chip-btn" data-rflip="4">地形参考</button></h3>' +
+          '<div class="grid-2">' + clsJumpBoxes + '</div>' +
+        '</div>' +
+        '<div class="w-face w-face-back rule-card">' +
+          '<h3><span>4. 主力枪种地形与隐私说明</span><button type="button" class="flip-chip-btn" data-rflip="4">返回跳转</button></h3>' +
+          '<ul>' + terrainBack + '<li><strong>零权限离线：</strong>无外链与统计脚本，添加到主屏幕可断网秒查。</li></ul>' +
+        '</div>' +
+      '</div></div>';
+
+    el.querySelectorAll('[data-rflip]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-rflip');
+        const c = el.querySelector('[data-rcard="' + id + '"]');
+        if (c) c.classList.toggle('is-flipped');
+      });
+    });
+    el.querySelectorAll('[data-jcls]').forEach((btn) => {
+      btn.addEventListener('click', () => { jumpToPeerBand('all', btn.getAttribute('data-jcls')); });
+    });
+    el.querySelectorAll('[data-jweapon]').forEach((btn) => {
+      btn.addEventListener('click', () => { jumpToWeaponByNameOrKey(btn.getAttribute('data-jweapon')); });
+    });
   }
 
   function renderEttkChartSvg(w, y) {
     if (!YMETA || !y || !y.c0 || !y.c1) return '';
     const W = 520;
-    const H = 175;
+    const H = 162;
     const pl = 38;
-    const pr = 12;
+    const pr = 14;
     const pt = 10;
     const pb = 24;
     const ds = YMETA.d;
@@ -381,30 +560,78 @@
     const ref = (YMETA.ref && YMETA.ref[w.clsId]) || [];
     const xOf = (d) => pl + ((W - pl - pr) * Math.log(d / ds[0])) / Math.log(ds[ds.length - 1] / ds[0]);
     const allVals = y.c0.concat(y.c1, ref);
-    const ymax = Math.min(cap, Math.max.apply(null, allVals) * 1.05);
+    const ymax = Math.min(cap, Math.max.apply(null, allVals) * 1.06);
     const yOf = (v) => pt + (H - pt - pb) * (1 - Math.min(v, ymax) / Math.max(1, ymax));
     const mkPath = (arr) => arr.map((v, i) => (i ? 'L' : 'M') + xOf(ds[i]).toFixed(1) + ',' + yOf(v).toFixed(1)).join('');
+    const areaPath = mkPath(y.c1) + ' L' + xOf(ds[ds.length - 1]).toFixed(1) + ',' + (H - pb).toFixed(1) + ' L' + xOf(ds[0]).toFixed(1) + ',' + (H - pb).toFixed(1) + ' Z';
 
     const ticks = [0, 0.5, 1].map((f) => Math.round((ymax * f) / 100) * 100);
     const grid = ticks.map((t) =>
       '<line class="ettk-grid" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + yOf(t).toFixed(1) + '" y2="' + yOf(t).toFixed(1) + '"/>' +
-      '<text class="ettk-txt" x="' + (pl - 4) + '" y="' + (yOf(t) + 3).toFixed(1) + '" text-anchor="end">' + t + '</text>'
+      '<text class="ettk-txt" x="' + (pl - 5) + '" y="' + (yOf(t) + 3).toFixed(1) + '" text-anchor="end">' + t + '</text>'
     ).join('');
     const xticks = [3, 10, 20, 30, 50, 75, 110, 150].filter((d) => ds.indexOf(d) !== -1).map((d) =>
       '<text class="ettk-txt" x="' + xOf(d).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle">' + d + 'm</text>'
     ).join('');
     const dots = y.c1.map((v, i) =>
-      '<circle class="ettk-dot" cx="' + xOf(ds[i]).toFixed(1) + '" cy="' + yOf(v).toFixed(1) + '" r="2.5"/>'
+      '<circle class="ettk-dot" data-mdi="' + i + '" cx="' + xOf(ds[i]).toFixed(1) + '" cy="' + yOf(v).toFixed(1) + '" r="2.7"/>'
     ).join('');
+    const hits = ds.map((d, i) => {
+      const x0 = i ? (xOf(ds[i - 1]) + xOf(d)) / 2 : pl;
+      const x1 = i < ds.length - 1 ? (xOf(d) + xOf(ds[i + 1])) / 2 : W - pr;
+      return '<rect class="ettk-hit" data-midx="' + i + '" x="' + x0.toFixed(1) + '" y="' + pt + '" width="' + (x1 - x0).toFixed(1) + '" height="' + (H - pt - pb) + '"/>';
+    }).join('');
 
-    return '<svg class="ettk-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="各距离 eTTK 曲线">' +
-      grid + xticks +
-      (ref.length ? '<path class="ettk-ref" d="' + mkPath(ref) + '"/>' : '') +
-      '<path class="ettk-stock" d="' + mkPath(y.c0) + '"/>' +
-      '<path class="ettk-best" d="' + mkPath(y.c1) + '"/>' +
-      dots +
-    '</svg>' +
-    '<div class="chart-legend"><span>橙实线：满配 eTTK</span><span>灰虚线：原厂</span><span>黄点线：同类中位数（越低越快）</span></div>';
+    return '<div id="m-chart-hud" class="chart-hud-mini mono"><span>轻触或停留在距离节点看原厂/推荐差值</span><span>实线:推荐 · 虚线:原厂</span></div>' +
+      '<svg id="m-ettk-svg" class="ettk-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="各距离 eTTK 曲线">' +
+        '<defs><linearGradient id="mBestGrad" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#3b82f6" stop-opacity="0.24"/>' +
+          '<stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>' +
+        '</linearGradient></defs>' +
+        grid + xticks +
+        '<path class="ettk-area" d="' + areaPath + '"/>' +
+        (ref.length ? '<path class="ettk-ref" d="' + mkPath(ref) + '"/>' : '') +
+        '<path class="ettk-stock" d="' + mkPath(y.c0) + '"/>' +
+        '<path class="ettk-best" d="' + mkPath(y.c1) + '"/>' +
+        '<line id="m-xhair" class="ettk-xhair hidden" x1="0" x2="0" y1="' + pt + '" y2="' + (H - pb) + '"/>' +
+        dots + hits +
+      '</svg>';
+  }
+
+  function bindSheetChart(w) {
+    const svg = document.getElementById('m-ettk-svg');
+    const hud = document.getElementById('m-chart-hud');
+    const xline = document.getElementById('m-xhair');
+    if (!svg || !hud || !YMETA || !w || !w.yield) return;
+    const ds = YMETA.d;
+    const y = w.yield;
+    const ref = (YMETA.ref && YMETA.ref[w.clsId]) || [];
+
+    const showAt = (idx) => {
+      const d = ds[idx];
+      const s0 = y.c0[idx];
+      const s1 = y.c1[idx];
+      const delta = s1 - s0;
+      svg.querySelectorAll('.ettk-dot.hot').forEach((n) => n.classList.remove('hot'));
+      const dot = svg.querySelector('[data-mdi="' + idx + '"]');
+      if (dot && xline) {
+        dot.classList.add('hot');
+        const cx = dot.getAttribute('cx');
+        xline.setAttribute('x1', cx);
+        xline.setAttribute('x2', cx);
+        xline.classList.remove('hidden');
+      }
+      const dHtml = delta <= 0 ? '<span class="pos">' + delta + 'ms</span>' : '<span class="neg">+' + delta + 'ms</span>';
+      const refHtml = ref[idx] != null ? (' · 同类中位 ' + ref[idx] + 'ms') : '';
+      hud.innerHTML = '<span><strong>' + d + 'm</strong></span>' +
+        '<span>推荐 <strong>' + s1 + 'ms</strong> / 原厂 ' + s0 + 'ms (' + dHtml + ')' + refHtml + '</span>';
+    };
+
+    svg.querySelectorAll('[data-midx]').forEach((col) => {
+      const idx = parseInt(col.getAttribute('data-midx'), 10);
+      col.addEventListener('mouseenter', () => showAt(idx));
+      col.addEventListener('click', () => showAt(idx));
+    });
   }
 
   function statBoxHtml(label, bVal, mVal) {
@@ -424,104 +651,119 @@
     '</div>';
   }
 
+  /* ---------- Focused Progressive Sheet Body ---------- */
   function renderYieldSheetBody(w, modeSwitchHtml) {
     const y = w.yield;
     const pf = y.pf || {};
-    const shareChips = Object.keys(pf.band_share || {}).filter((k) => pf.band_share[k] >= 0.05)
-      .map((k) => '<span class="badge-meta">' + esc(k) + ' ' + Math.round(pf.band_share[k] * 100) + '%</span>').join(' ');
     const fxTxt = (y.fx || []).map((f) => f[0] + '(' + f[1] + '点)').join('、');
 
     const roles = y.ro || [];
     const curRole = (state.yieldRoleIdx >= 0 && roles[state.yieldRoleIdx]) ? roles[state.yieldRoleIdx] : null;
-    const roleChips = '<button type="button" class="chip' + (!curRole ? ' active' : '') + '" data-yrole="-1">按优势距离 (推荐)</button>' +
+    const roleChips = '<button type="button" class="chip' + (!curRole ? ' active' : '') + '" data-yrole="-1">优势默认</button>' +
       roles.map((r, i) => '<button type="button" class="chip' + (state.yieldRoleIdx === i ? ' active' : '') + '" data-yrole="' + i + '">' + esc(r[0]) + '</button>').join('');
 
-    let itemRows = '';
-    if (curRole) {
-      itemRows = (curRole[5] || []).map((it) =>
-        '<tr><td>' + esc(it[0]) + '</td><td><strong>' + esc(it[1]) + '</strong></td><td class="r mono">' + fmt(it[2]) + '</td>' +
-        '<td class="r mono">—</td><td class="r mono">—</td><td>' + (it[3] ? '<span class="pill pill-muted">原厂</span>' : '') + '</td></tr>'
-      ).join('');
-    } else {
-      itemRows = (y.it || []).map((it) => {
-        const c = (y.ct && y.ct[it[5]]) || null;
-        const stab = it[3] ? '<span class="pill pill-muted">原厂</span>' : (it[4] ? '<span class="pill pill-good">稳</span>' : '<span class="pill pill-warn">看打法</span>');
-        return '<tr><td>' + esc(it[0]) + '</td><td><strong>' + esc(it[1]) + '</strong></td><td class="r mono">' + fmt(it[2]) + '</td>' +
-          '<td class="r mono">' + (c ? fmt(c[0]) : '—') + '</td><td class="r mono pos">' + (c && c[1] != null ? fmt(c[1], 1) : '—') + '</td><td>' + stab + '</td></tr>';
-      }).join('');
-    }
+    const activeItems = curRole ? (curRole[5] || []) : (y.it || []);
+    const attCapsules = activeItems.map((it, idx) => {
+      const c = (!curRole && y.ct && y.ct[it[5]]) || null;
+      const yBadge = it[3] ? '原厂保留' : (c && c[1] != null ? (fmt(c[1], 1) + ' ms/点') : (c ? ('-' + fmt(c[0]) + 'ms') : (fmt(it[2]) + '点')));
+      const stab = it[3] ? '原厂自带实用件，无需花点数拆换' : (it[4] ? '三档压枪假设下均稳居最优' : '可随个人控枪手感微调');
+      const detailTxt = it[0] + ' · ' + it[1] + '（' + fmt(it[2]) + '点）：' +
+        (c ? ('拆回原厂变慢 ' + fmt(c[0]) + 'ms' + (c[1] != null ? ('，单点收益 ' + fmt(c[1], 1) + ' ms/点') : '（同点数平替）') + '；') : '') + stab;
+      return '<div class="m-att-pill" data-att-info="' + esc(detailTxt) + '" data-att-idx="' + idx + '">' +
+        '<div><span class="m-att-slot">' + esc(it[0]) + ' · ' + fmt(it[2]) + '点</span><span class="m-att-name">' + esc(it[1]) + '</span></div>' +
+        '<div class="m-att-meta mono"><strong class="' + (it[3] ? '' : 'pos') + '">' + esc(yBadge) + '</strong></div>' +
+      '</div>';
+    }).join('');
 
-    const pathHtml = (y.path || []).length
-      ? (y.path || []).map((p, idx) => {
-          const yTxt = p[4] == null ? '免费替换' : (fmt(p[4], 1) + ' ms/点');
-          const dCost = (p[2] > 0 ? '+' : '') + fmt(p[2]) + '点';
-          return '<div class="prio-item"><div class="mini-box-row">' +
-            '<span><strong>#' + (idx + 1) + ' ' + esc(p[0]) + '</strong> → ' + esc(p[1]) + ' <span class="w-cls">(' + esc(dCost) + ' · 累计' + fmt(p[5]) + '点)</span></span>' +
-            '<span class="pos mono">-' + fmt(p[3]) + 'ms · ' + esc(yTxt) + '</span></div></div>';
-        }).join('')
-      : '<div class="mini-box">原厂配件在优势距离上已达最优，无需额外替换。</div>';
+    // Sub-Flip A: Top 3 Upgrade Path <-> Free & Penalty Swaps
+    const top3Path = (y.path || []).slice(0, 3).map((p, idx) => {
+      const yTxt = p[4] == null ? '同点平替' : (fmt(p[4], 1) + 'ms/点');
+      return '<div class="prio-item"><div class="mini-box-row">' +
+        '<span><strong>#' + (idx + 1) + ' ' + esc(p[0]) + '</strong>→' + esc(p[1]) + '</span>' +
+        '<span class="pos mono">-' + fmt(p[3]) + 'ms · ' + esc(yTxt) + '</span></div></div>';
+    }).join('') || '<div class="mini-box">原厂配件已契合优势区间，按需换瞄具即可。</div>';
 
-    let magSection = '';
+    const freeLine = (y.free && y.free.length)
+      ? y.free.slice(0, 3).map((s) => esc(s[0] + '→' + s[1] + '(' + fmt(s[3]) + 'ms)')).join('、')
+      : '当前素体无 0 点同价提速项';
+    const badLine = (y.bad && y.bad.length)
+      ? y.bad.slice(0, 3).map((s) => esc(s[1] + '(+' + fmt(s[3]) + 'ms)')).join('、')
+      : '无明显正点数负收益陷阱';
+
+    // Sub-Flip B: Magazine Verdict <-> Mini Distance Table
+    let magCardHtml = '';
     if (y.mg && y.mg.length > 1 && YMETA) {
       const mBands = ['近', '中近', '中', '远'].filter((b) => y.mg.some((m) => m[4] && m[4][b] != null));
       const bestByBand = {};
       mBands.forEach((b) => {
         bestByBand[b] = Math.min.apply(null, y.mg.map((m) => (m[4] && m[4][b] != null) ? m[4][b] : 1e9));
       });
-      const magRows = y.mg.map((m) => {
-        const tags = [];
-        if (m[5]) tags.push('<span class="pill pill-blue">满配</span>');
-        if (m[6]) tags.push('<span class="pill pill-muted">原厂</span>');
-        if (m[7]) tags.push('<span class="pill pill-bad">负面偏大</span>');
-        if (!m[8]) tags.push('<span class="pill pill-warn">超预算</span>');
+      const chosenM = y.mg.find((m) => m[5]) || y.mg[0];
+      const closeM = y.mg.reduce((a, b) => (((b[4] && b[4]['近']) || 1e9) < ((a[4] && a[4]['近']) || 1e9) ? b : a), y.mg[0]);
+      const magRows = y.mg.slice(0, 4).map((m) => {
         const cells = mBands.map((b) => {
           const v = m[4] ? m[4][b] : null;
           const cls = (v != null && v === bestByBand[b]) ? 'r mono pos' : 'r mono';
           return '<td class="' + cls + '">' + (v != null ? v : '—') + '</td>';
         }).join('');
-        return '<tr class="' + (m[5] ? 'row-on' : '') + '"><td><strong>' + esc(m[0]) + '</strong></td>' +
-          '<td class="r mono">' + m[1] + '</td><td class="r mono">' + fmt(m[2], 2) + 's</td><td class="r mono">' + fmt(m[3], 2) + 's</td>' +
-          cells + '<td>' + tags.join(' ') + '</td></tr>';
+        return '<tr class="' + (m[5] ? 'row-on' : '') + '"><td><strong>' + esc(m[0]) + '</strong></td>' + cells + '</tr>';
       }).join('');
-      magSection = '<div><div class="section-title">弹匣取舍对比（中远距持续交战大弹匣占优 · 绿色为该距离最快）</div>' +
-        '<div class="table-wrap"><table class="data-tbl"><thead><tr><th>弹匣</th><th class="r">容量</th><th class="r">开镜</th><th class="r">换弹</th>' +
-        mBands.map((b) => '<th class="r">' + esc(b) + '</th>').join('') + '<th>状态</th></tr></thead><tbody>' + magRows + '</tbody></table></div></div>';
+
+      magCardHtml = '<div class="w-flip-scene"><div class="w-flip-card" data-sflip="mag">' +
+        '<div class="w-face w-face-front sub-flip-face">' +
+          '<div class="mini-box-row"><strong>弹匣选型结论</strong><button type="button" class="flip-chip-btn" data-sflip-btn="mag">各距小表</button></div>' +
+          '<div class="mag-mini-box"><span>中远连战：<strong>' + esc(chosenM[0]) + '</strong> (' + chosenM[1] + '发)</span><span class="mono w-cls">' + fmt(chosenM[2], 2) + 's</span></div>' +
+          '<div class="mag-mini-box cqb"><span>0–15m冲点：<strong>' + esc(closeM[0]) + '</strong></span><span class="mono pos">' + ((closeM[4] && closeM[4]['近']) || '—') + 'ms</span></div>' +
+        '</div>' +
+        '<div class="w-face w-face-back sub-flip-face">' +
+          '<div class="mini-box-row"><strong>弹匣各距离耗时</strong><button type="button" class="flip-chip-btn" data-sflip-btn="mag">返回结论</button></div>' +
+          '<div class="table-wrap"><table class="data-tbl"><thead><tr><th>弹匣</th>' + mBands.map((b) => '<th class="r">' + esc(b) + '</th>').join('') + '</tr></thead><tbody>' + magRows + '</tbody></table></div>' +
+        '</div>' +
+      '</div></div>';
+    } else {
+      magCardHtml = '<div class="sub-flip-face"><strong>供弹与功能件</strong>' +
+        '<div class="mag-mini-box"><span>固定弹仓规格</span><span class="w-cls">无弹匣分支</span></div>' +
+        '<div class="prio-steps">' + (y.q && y.q.length ? ('可选机制件：' + esc(y.q.join('、'))) : '瞄具预留点数可自由更换倍率') + '</div></div>';
     }
 
-    let tipsHtml = '';
-    if (y.free && y.free.length) {
-      tipsHtml += '<div class="notice-box notice-good"><strong>0 成本免费提速：</strong>' +
-        y.free.map((s) => esc(s[0] + '→' + s[1] + '(' + fmt(s[3]) + 'ms)')).join('、') + '</div>';
-    }
-    if (y.bad && y.bad.length) {
-      tipsHtml += '<div class="notice-box notice-bad"><strong>避坑（加点反而变慢）：</strong>' +
-        y.bad.map((s) => esc(s[1] + '(+' + fmt(s[3]) + 'ms)')).join('、') + '</div>';
-    }
-    if (y.q && y.q.length) {
-      tipsHtml += '<div class="notice-box"><strong>定性功能件（按需选配）：</strong>' + esc(y.q.join('、')) + '</div>';
-    }
-
-    const buildSubtitle = curRole
-      ? (curRole[0] + '：该距离段 eTTK ' + fmt(curRole[2]) + '→' + fmt(curRole[1]) + 'ms (快' + fmt(curRole[3], 1) + '%) · ' + fmt(curRole[4]) + '/' + fmt(y.bud) + '点')
-      : ('满配 ' + fmt(y.cost) + '/' + fmt(y.bud) + '点' + (fxTxt ? ' · 预留 ' + fxTxt : ''));
+    const s0Val = curRole ? curRole[2] : y.s0;
+    const s1Val = curRole ? curRole[1] : y.s1;
+    const gVal = curRole ? curRole[3] : y.g;
+    const costTxt = (curRole ? fmt(curRole[4]) : fmt(y.cost)) + '/' + fmt(y.bud) + '点' + (fxTxt ? (' · 预留' + fxTxt) : '');
 
     return modeSwitchHtml +
-      '<div><div class="section-title">素体优势距离：' + esc(pf.best_band || '') +
-        (pf.core && pf.core[0] != null ? '（核心 ' + pf.core[0] + '–' + pf.core[1] + 'm）' : '') + '</div>' +
-        '<div class="w-title-group">' + shareChips + '</div>' +
+      '<div>' +
         '<div class="grid-3">' +
-          '<div class="mini-box"><span class="w-cls">原厂加权 eTTK</span><div class="kpi-val mono">' + fmt(y.s0) + ' ms</div></div>' +
-          '<div class="mini-box"><span class="w-cls">满配加权 eTTK</span><div class="kpi-val mono pos">' + fmt(y.s1) + ' ms</div></div>' +
-          '<div class="mini-box"><span class="w-cls">实战提速幅度</span><div class="kpi-val mono pos">+' + fmt(y.g, 1) + '%</div></div>' +
-        '</div></div>' +
-      '<div><div class="section-title">各距离实战 eTTK 曲线</div>' + renderEttkChartSvg(w, y) + '</div>' +
-      '<div><div class="section-title">毕业配装与单件交换收益率（' + esc(buildSubtitle) + '）</div>' +
+          '<div class="mini-box"><span class="w-cls">优势核心</span><div class="kpi-val mono">' + esc(pf.best_band || '—') + '</div></div>' +
+          '<div class="mini-box"><span class="w-cls">推荐 eTTK</span><div class="kpi-val mono pos">' + fmt(s1Val) + ' ms</div></div>' +
+          '<div class="mini-box"><span class="w-cls">较原厂 ' + fmt(s0Val) + 'ms</span><div class="kpi-val mono pos">-' + fmt(gVal, 1) + '%</div></div>' +
+        '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div class="mini-box-row"><span class="section-title">推荐配件胶囊（' + esc(costTxt) + '）</span></div>' +
         '<div class="chip-strip">' + roleChips + '</div>' +
-        '<div class="table-wrap"><table class="data-tbl"><thead><tr><th>槽位</th><th>配件</th><th class="r">点数</th><th class="r">贡献ms</th><th class="r">ms/点</th><th>稳定性</th></tr></thead><tbody>' + itemRows + '</tbody></table></div></div>' +
-      '<div><div class="section-title">未满级按收益率升级顺序（解锁到哪步装哪步）</div><div class="card-list">' + pathHtml + '</div></div>' +
-      magSection +
-      tipsHtml +
-      '<button id="copy-loadout-btn" type="button" class="copy-btn">复制当前收益率毕业配装与升级顺序</button>';
+        '<div class="m-att-grid">' + attCapsules + '</div>' +
+        '<div id="m-att-inspect" class="att-inspect-box">停留或轻点上方任意配件胶囊，查看单件缩短毫秒数与通用性拆解</div>' +
+      '</div>' +
+      '<div>' + renderEttkChartSvg(w, y) + '</div>' +
+      '<div class="sheet-bento-2">' +
+        '<div class="w-flip-scene"><div class="w-flip-card" data-sflip="upg">' +
+          '<div class="w-face w-face-front sub-flip-face">' +
+            '<div class="mini-box-row"><strong>优先解锁前 3 步</strong><button type="button" class="flip-chip-btn" data-sflip-btn="upg">平替与提醒</button></div>' +
+            '<div class="card-list">' + top3Path + '</div>' +
+          '</div>' +
+          '<div class="w-face w-face-back sub-flip-face">' +
+            '<div class="mini-box-row"><strong>平替与高代价提醒</strong><button type="button" class="flip-chip-btn" data-sflip-btn="upg">返回过渡</button></div>' +
+            '<div class="notice-box notice-good"><strong>0点平替：</strong>' + freeLine + '</div>' +
+            '<div class="notice-box notice-bad"><strong>高代价提醒：</strong>' + badLine + '</div>' +
+          '</div>' +
+        '</div></div>' +
+        magCardHtml +
+      '</div>' +
+      '<div class="sheet-actions-row">' +
+        '<button id="copy-loadout-btn" type="button" class="copy-btn">复制推荐配装</button>' +
+        '<button id="jump-peer-btn" type="button" class="peer-jump-btn" data-pband="' + esc(pf.best_band || 'all') + '">筛选同距竞品 ↗</button>' +
+      '</div>';
   }
 
   function renderClassicSheetBody(w, modeSwitchHtml) {
@@ -537,74 +779,47 @@
       esc(w.builds[rk].rc) + ' (' + w.builds[rk].c + '点)</button>'
     ).join('');
 
-    const bpBoxes = (w.bp || []).slice(0, 4).map((seg) => {
-      const rng = (seg.from === 0 && seg.to == null) ? '全距离' : (seg.to == null ? seg.from + 'm+' : seg.from + '–' + seg.to + 'm');
-      return '<div class="mini-box mini-box-row"><span class="w-cls mono">' + esc(rng) + '</span><strong class="mono">' + seg.btk + '枪 / ' + seg.ttk + 'ms</strong></div>';
-    }).join('');
-
     const itemsBoxes = (bd.it || []).map((it) =>
-      '<div class="mini-box mini-box-row"><span><span class="w-cls">' + esc(it.slot_cn) + '：</span><strong>' + esc(it.cn) + '</strong>' +
-      (it.default ? ' <span class="badge-meta">原厂</span>' : '') + '</span><span class="badge-meta">' + it.cost + '点</span></div>'
+      '<div class="mini-box mini-box-row"><span><span class="w-cls">' + esc(it.slot_cn) + '：</span><strong>' + esc(it.cn) + '</strong></span><span class="badge-meta">' + it.cost + '点</span></div>'
     ).join('');
 
-    let prioHtml = '';
-    if (bd.fk && bd.fk.length) {
-      prioHtml += '<div class="notice-box"><strong>Lv.1 原厂保留别拆：</strong>' +
-        bd.fk.map((x) => esc(x.slot_cn + '·' + x.cn + '(' + x.cost + '点)')).join('、') + '</div>';
-    }
-    if (bd.pr && bd.pr.length) {
-      prioHtml += bd.pr.map((p, idx) => {
-        const steps = (p.steps && p.steps.length)
-          ? '<div class="prio-steps">低阶过渡：' + p.steps.map((s) => esc(s.cn + '(' + s.cost + '点, ~' + s.kept + '%)')).join(' → ') + '</div>'
-          : '';
-        return '<div class="prio-item"><div class="mini-box-row"><span><strong>#' + (idx + 1) + ' ' + esc(p.slot_cn) + '</strong> → ' + esc(p.cn) + ' (' + p.cost + '点)</span><span class="pos mono">+' + p.loss + '</span></div>' + steps + '</div>';
-      }).join('');
-    } else {
-      prioHtml += '<div class="mini-box">原厂默认配件已高度成型，优先更换顺手瞄具即可。</div>';
-    }
-
-    const notesHtml = (w.notes && w.notes.length)
-      ? '<div class="notice-box"><strong>特殊机制配件：</strong>' + esc(w.notes.join('；')) + '</div>'
-      : '';
-
     return modeSwitchHtml +
-      '<div><div class="section-title">切换配装流派</div><div class="chip-strip">' + roleChips + '</div></div>' +
-      '<div><div class="section-title">素体伤害衰减 · 初速 ' + Math.round(b.v0) + '→' + Math.round(st.v0) + 'm/s · 弹匣 ' + b.mag + '→' + st.mag + ' · 开镜 ' + (b.adsTime || 0).toFixed(2) + '→' + (st.adsTime || 0).toFixed(2) + 's</div><div class="grid-2">' + bpBoxes + '</div></div>' +
-      '<div><div class="section-title">素体 vs 满配四维对比</div><div class="grid-2">' +
+      '<div class="chip-strip">' + roleChips + '</div>' +
+      '<div class="grid-2">' +
         statBoxHtml('后坐控制', b.control, st.control) +
         statBoxHtml('连射精准', b.precision_est, st.precision_est) +
-        statBoxHtml('腰射散布', b.hipfire, st.hipfire) +
-        statBoxHtml('机动性能', b.mobility, st.mobility) +
-      '</div></div>' +
-      '<div><div class="section-title">100点满级毕业配件（' + bd.c + '/' + w.budget + '点）</div><div class="grid-2">' + itemsBoxes + '</div></div>' +
-      '<div><div class="section-title">未满级前升级替换顺序（含低点数平替阶梯）</div><div class="card-list">' + prioHtml + '</div></div>' +
-      notesHtml +
-      '<button id="copy-loadout-btn" type="button" class="copy-btn">复制当前配装与过渡顺序</button>';
+        statBoxHtml('腰射表现', b.hipfire, st.hipfire) +
+        statBoxHtml('机动响应', b.mobility, st.mobility) +
+      '</div>' +
+      '<div><div class="section-title">面板预设配件（' + bd.c + '/' + w.budget + '点 · 初速 ' + Math.round(b.v0) + '→' + Math.round(st.v0) + 'm/s）</div><div class="grid-2">' + itemsBoxes + '</div></div>' +
+      '<button id="copy-loadout-btn" type="button" class="copy-btn">复制当前面板预设</button>';
   }
 
   function renderSheet() {
     const backdrop = document.getElementById('detail-backdrop');
     const w = state.openKey ? WMAP[state.openKey] : null;
     if (!w) {
-      backdrop.classList.add('hidden');
+      backdrop.classList.remove('is-open');
+      backdrop.setAttribute('aria-hidden', 'true');
       return;
     }
-    backdrop.classList.remove('hidden');
+    backdrop.classList.add('is-open');
+    backdrop.setAttribute('aria-hidden', 'false');
     document.getElementById('d-name').textContent = w.name;
     document.getElementById('d-cls').textContent = w.cls + ' · ' + w.fire;
     document.getElementById('d-arch').textContent = ((w.meta && w.meta.arch) || '') + (w.sweet_spot ? ' · 甜区 ' + w.sweet_spot : '');
 
     const favBtn = document.getElementById('d-fav-btn');
     const isFav = state.favs.indexOf(w.key) !== -1;
-    favBtn.textContent = isFav ? '★ 已收藏' : '☆ 收藏';
+    favBtn.textContent = isFav ? '已收藏' : '收藏';
     favBtn.classList.toggle('fav-on', isFav);
 
     const hasYield = !!w.yield;
     const effMode = (hasYield && state.sheetMode === 'yield') ? 'yield' : 'classic';
     const modeSwitchHtml = hasYield
       ? '<div class="mode-switch">' +
-          '<button type="button" class="mode-btn' + (effMode === 'yield' ? ' active' : '') + '" data-smode="yield">📈 交换收益率 · 弹匣取舍</button>' +
-          '<button type="button" class="mode-btn' + (effMode === 'classic' ? ' active' : '') + '" data-smode="classic">📊 面板四维 · 低阶平替</button>' +
+          '<button type="button" class="mode-btn' + (effMode === 'yield' ? ' active' : '') + '" data-smode="yield">重点配装 · 曲线与取舍</button>' +
+          '<button type="button" class="mode-btn' + (effMode === 'classic' ? ' active' : '') + '" data-smode="classic">面板四维对照</button>' +
         '</div>'
       : '';
 
@@ -612,6 +827,32 @@
     body.innerHTML = effMode === 'yield'
       ? renderYieldSheetBody(w, modeSwitchHtml)
       : renderClassicSheetBody(w, modeSwitchHtml);
+
+    if (effMode === 'yield') {
+      bindSheetChart(w);
+      const inspectEl = document.getElementById('m-att-inspect');
+      body.querySelectorAll('[data-att-info]').forEach((pill) => {
+        const showInfo = () => {
+          body.querySelectorAll('.m-att-pill.is-active').forEach((p) => p.classList.remove('is-active'));
+          pill.classList.add('is-active');
+          if (inspectEl) inspectEl.textContent = pill.getAttribute('data-att-info');
+        };
+        pill.addEventListener('mouseenter', showInfo);
+        pill.addEventListener('click', showInfo);
+      });
+      body.querySelectorAll('[data-sflip-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = body.querySelector('[data-sflip="' + btn.getAttribute('data-sflip-btn') + '"]');
+          if (target) target.classList.toggle('is-flipped');
+        });
+      });
+      const peerBtn = document.getElementById('jump-peer-btn');
+      if (peerBtn) {
+        peerBtn.addEventListener('click', () => {
+          jumpToPeerBand(peerBtn.getAttribute('data-pband'), 'all');
+        });
+      }
+    }
 
     body.querySelectorAll('[data-smode]').forEach((btn) => {
       btn.addEventListener('click', () => { state.sheetMode = btn.getAttribute('data-smode'); renderSheet(); });
@@ -626,26 +867,12 @@
     const copyBtn = document.getElementById('copy-loadout-btn');
     if (copyBtn) {
       copyBtn.addEventListener('click', (e) => {
-        let text = '';
-        if (effMode === 'yield' && w.yield) {
-          const y = w.yield;
-          const curR = (state.yieldRoleIdx >= 0 && y.ro && y.ro[state.yieldRoleIdx]) ? y.ro[state.yieldRoleIdx] : null;
-          const list = curR ? curR[5] : y.it;
-          const title = curR ? curR[0] : ('优势距离(' + ((y.pf && y.pf.best_band) || '') + ')');
-          text = '【战地6收益率配装】' + w.name + ' · ' + title + ' (eTTK ' + fmt(y.s0) + '→' + fmt(y.s1) + 'ms, 快' + fmt(y.g, 1) + '%)\n' +
-            '配件：' + (list || []).map((x) => x[0] + '-' + x[1] + '(' + fmt(x[2]) + ')').join(' / ') + '\n' +
-            '升级顺序：' + ((y.path || []).map((p, i) => '#' + (i + 1) + ' ' + p[0] + '→' + p[1]).join('，') || '保持原厂');
-        } else {
-          const roleMap = { '近': 'cqb', '中近': 'mid', '中': 'mid', '远': 'long' };
-          const defaultRole = (state.band !== 'all' && w.builds[roleMap[state.band]]) ? roleMap[state.band] : ((w.meta && w.meta.primary_role) || Object.keys(w.builds)[0]);
-          const curRole = (state.openRole && w.builds[state.openRole]) ? state.openRole : defaultRole;
-          const bd = w.builds[curRole];
-          text = '【战地6配装】' + w.name + ' · ' + bd.rc + ' (' + bd.c + '/' + w.budget + '点)\n' +
-            '配件：' + (bd.it || []).map((x) => x.slot_cn + '-' + x.cn + '(' + x.cost + ')').join(' / ') + '\n' +
-            '未满级优先级：' + ((bd.pr || []).map((p, i) => '#' + (i + 1) + ' ' + p.slot_cn + '→' + p.cn).join('，') || '保持原厂');
-        }
+        const text = buildQuickCopyText(w);
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => { e.target.textContent = '✓ 已复制到剪贴板'; });
+          navigator.clipboard.writeText(text).then(() => {
+            e.target.classList.add('copied');
+            e.target.textContent = '已复制到剪贴板';
+          });
         }
       });
     }
@@ -672,11 +899,34 @@
   }
 
   if (PAYLOAD.meta && PAYLOAD.meta.date) {
-    document.getElementById('meta-tag').textContent = 'v' + PAYLOAD.meta.date + ' · 离线零权限';
+    document.getElementById('meta-tag').textContent = '数据 ' + PAYLOAD.meta.date + ' · 离线零权限';
   }
   if (location.protocol === 'http:' || location.protocol === 'https:') {
     const link = document.getElementById('web-hall-link');
     if (link) link.classList.remove('hidden');
+  }
+
+  const themeBtn = document.getElementById('theme-toggle');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const root = document.documentElement;
+      const curAttr = root.getAttribute('data-theme');
+      const isLight = curAttr ? curAttr === 'light' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+      const next = isLight ? 'dark' : 'light';
+      root.classList.add('theme-anim');
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (_) {}
+      setTimeout(() => { root.classList.remove('theme-anim'); }, 380);
+    });
+  }
+
+  const flipAllBtn = document.getElementById('flip-all-btn');
+  if (flipAllBtn) {
+    flipAllBtn.addEventListener('click', () => {
+      state.allFlipped = !state.allFlipped;
+      state.flippedKeys = {};
+      renderHall();
+    });
   }
 
   document.getElementById('search-box').addEventListener('input', (e) => { state.q = e.target.value; renderHall(); });
@@ -687,6 +937,12 @@
   document.getElementById('d-close-btn').addEventListener('click', () => { state.openKey = null; renderSheet(); });
   document.getElementById('detail-backdrop').addEventListener('click', (e) => {
     if (e.target.id === 'detail-backdrop') { state.openKey = null; renderSheet(); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.openKey) {
+      state.openKey = null;
+      renderSheet();
+    }
   });
   document.getElementById('d-fav-btn').addEventListener('click', () => {
     if (!state.openKey) return;

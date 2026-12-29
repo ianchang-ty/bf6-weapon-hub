@@ -170,7 +170,7 @@ def _card(w: Dict, meta: Dict) -> List[str]:
     bad = [s for s in w["swaps"] if s["kind"] == "bad" and s["d_cost"] > 0]
     bad.sort(key=lambda s: -s["d_ms"])
     if bad:
-        L.append("避坑（加点反而变慢）：" + "、".join(f"{s['name']}（+{s['d_ms']:.0f}ms）" for s in bad[:4]))
+        L.append("负收益提醒（加点后综合耗时增加，按功能取舍）：" + "、".join(f"{s['name']}（+{s['d_ms']:.0f}ms）" for s in bad[:4]))
         L.append("")
     if w.get("qualitative"):
         L.append("定性配件（模型未计分，按需取舍）：" + "、".join(w["qualitative"]))

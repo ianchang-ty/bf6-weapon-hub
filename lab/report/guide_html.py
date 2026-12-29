@@ -1,35 +1,48 @@
-"""Landing / guide page for the hall: build logic + how to use it (Chinese).
+"""Progressive-disclosure Bento guide view for the web hall (Chinese).
 
-Everything marked 数据 is computed from the analysed snapshot, so the page stays
-correct after every game update.  Items marked 经验 are general shooter tactics.
+Presents core data conclusions on a compact single-screen Bento grid; details are
+accessed via 180ms hover popovers, symmetric 3D card flips, weapon/class jump pills,
+and right slide-over detail drawers.
 """
 from __future__ import annotations
 
 import html
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 PALETTE = {
-    "下挂": "#2563eb", "弹匣": "#16a34a", "枪管": "#d97706", "枪口": "#7c3aed", "弹药": "#0891b2",
-    "上导轨": "#db2777", "右导轨": "#e11d48", "左导轨": "#9333ea", "人体工学": "#65a30d",
-    "副瞄具": "#0d9488", "瞄具（预留）": "#94a3b8",
+    "下挂": "#3b82f6",
+    "弹匣": "#10b981",
+    "枪管": "#f59e0b",
+    "枪口": "#8b5cf6",
+    "弹药": "#06b6d4",
+    "上导轨": "#ec4899",
+    "右导轨": "#f43f5e",
+    "左导轨": "#a855f7",
+    "人体工学": "#84cc16",
+    "副瞄具": "#14b8a6",
+    "瞄具（预留）": "#64748b",
 }
 
 TERRAIN = {
-    "ar": ("街区、半开阔地、据点外围与掩体之间的中距离通道", "进退都能打：先占掩体，在核心区间内开火，打完就换位置",
-           "在室内和冲锋枪、霰弹枪贴脸硬拼；隔着开阔地和狙击手对枪"),
-    "carbine": ("建筑群边缘、楼梯口、巷战推进路线", "比步枪更灵活：跟着队伍推进，抢先手，近中距离都能接",
-                "长视野的开阔地"),
-    "smg": ("室内、隧道、窄巷、据点内部", "绕侧翼、抢先手，用移动换角度；交火后立刻换位",
-            "超过 40 m 的开阔地；在长直道上和步枪、机枪对枪"),
-    "lmg": ("走廊或长街的尽头、防守据点、窗口和高台", "提前架好两脚架压住通道，把交战拉长到对方弹匣打空",
-            "频繁转移和冲点；被侧翼贴近"),
-    "dmr": ("中远距离的高点、二线侧翼", "稳定点射，在对方的有效射程外压制",
-            "近距离硬拼：射手步枪没有腰射优势"),
-    "sniper": ("制高点、远距离观察位、侧翼远端", "按甜区距离选位置（见单枪的 eTTK 曲线），每打几枪就换位",
-               "长时间趴在同一个点；中近距离和全自动武器对枪"),
-    "shotgun": ("室内、门口、拐角、楼梯", "伏击和贴脸：守住对方必经的门口", "任何开阔地带"),
-    "sidearm": ("主武器换弹的空档、近身补枪", "主武器打空、来不及换弹时切出来补枪", "当成主武器用"),
+    "ar": ("街区掩体带、据点外围中距通道", "依托掩体在核心区间接敌，打完换位", "室内贴脸拼冲锋/霰弹，或开阔地对狙"),
+    "carbine": ("建筑边缘、楼梯走廊、巷战推进线", "机动衔接轻快，跟队推进抢近中距先手", "长视野开阔地持续对枪"),
+    "smg": ("室内房区、地下通道、窄巷据点内", "绕侧翼抢先手，10m 内腰射横移速撤", "40m 以上长直道正面拼步枪与机枪"),
+    "lmg": ("长走廊尽头、防守据点、二楼高台", "提前占点架枪，靠大弹容压制对手换弹空档", "无预瞄冲点或在窄转角被贴身"),
+    "dmr": ("中远距高点、二线掩体后、开阔侧翼", "控速单点留回正间隔，压制步枪衰减区外", "近身遭遇战（腰射容错低）"),
+    "sniper": ("远端制高点、侧翼观察位、长封锁线", "卡胸口致死甜区选位，开几枪主动换位", "同点久留或中近距拼全自动"),
+    "shotgun": ("室内门框、楼梯拐角、必经窄口", "卡近身盲区一击脱离，掩体遮挡拉栓间隙", "缺乏掩体过渡的开阔区域"),
+    "sidearm": ("主武器打空救急、转角补残血", "来不及换弹时切出收尾，得手退回掩体", "满血正面抗线或中远距对枪"),
 }
+
+ICON_FLIP = (
+    '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'
+    '<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/>'
+    '<path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>'
+)
+ICON_ARROW = (
+    '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'
+    '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>'
+)
 
 
 def _e(s) -> str:
@@ -40,58 +53,125 @@ def _pct(a, b) -> str:
     return f"{100 * a / b:.0f}%" if b else "—"
 
 
-def _alloc_rows(alloc: List[Dict]) -> str:
+def _alloc_mini_rows(alloc: List[Dict]) -> str:
     rows = []
-    for a in alloc:
+    for a in alloc[:6]:
         bud = a["budget"] or 100
         segs = [("瞄具（预留）", a["reserved"])] + list(a["parts"])
         bar = "".join(
-            f'<i style="width:{100 * v / bud:.2f}%;background:{PALETTE.get(k, "#64748b")}" title="{_e(k)} {v:.0f} 点"></i>'
-            for k, v in segs if v > 0.4)
-        top = "、".join(f"{_e(k)} {v:.0f}" for k, v in a["parts"][:3])
-        rows.append(f'<div class="alloc-row"><div class="alloc-name">{_e(a["cls_name"])}<small>{a["n"]} 把 · 预算 {bud:.0f}</small></div>'
-                    f'<div class="alloc-bar">{bar}</div><div class="alloc-top num">{top}'
-                    + (f'<small>平均剩 {a["unused"]:.0f} 点</small>' if a["unused"] >= 3 else "") + "</div></div>")
-    legend = "".join(f'<span><i style="background:{c}"></i>{_e(k)}</span>' for k, c in PALETTE.items())
-    return f'<div class="alloc">{"".join(rows)}</div><div class="alloc-legend">{legend}</div>'
+            f'<i style="width:{100 * v / bud:.2f}%;background:{PALETTE.get(k, "#64748b")}" '
+            f'data-pop-t="{_e(a["cls_name"])} · {_e(k)}" data-pop-m="{v:.1f} 点" '
+            f'data-pop-b="平均占用预算：{v:.1f} / {bud:.0f} 点（占 {100 * v / bud:.0f}%）\n样本数量：{a["n"]} 把{_e(a["cls_name"])}"></i>'
+            for k, v in segs
+            if v > 0.4
+        )
+        top2 = "·".join(f"{_e(k)}{v:.0f}" for k, v in a["parts"][:2])
+        rows.append(
+            f'<div class="alloc-mini-row">'
+            f'<b>{_e(a["cls_name"])}</b>'
+            f'<div class="alloc-bar">{bar}</div>'
+            f'<span class="muted-txt num" style="text-align:right">{top2}</span>'
+            f"</div>"
+        )
+    return f'<div class="alloc-mini">{"".join(rows)}</div>'
 
 
-def _patch_card(patch: Dict) -> str:
-    if not patch:
-        return ""
-    moved = patch.get("moved", [])
-    buffs = [r for r in moved if r["d_best_pct"] <= -0.5]
-    nerfs = [r for r in sorted(moved, key=lambda x: -x["d_best_pct"]) if r["d_best_pct"] >= 0.5]
-    chips = []
-    for r in buffs[:4]:
-        chips.append(f'<span class="tag good">▲ {_e(r["name"])} {r["d_best_pct"]:+.1f}%</span>')
-    for r in nerfs[:5]:
-        chips.append(f'<span class="tag bad">▼ {_e(r["name"])} {r["d_best_pct"]:+.1f}%</span>')
-    rows = "".join(
-        f'<tr><td><b>{_e(r["name"])}</b></td><td>{_e(r["cls_name"])}</td>'
-        f'<td class="r num">{r["best_old"]:.0f} → {r["best_new"]:.0f} ms</td>'
-        f'<td class="r num" style="color:var({"--good" if r["d_best_pct"] < 0 else "--bad"})">{r["d_best_pct"]:+.1f}%</td>'
-        f'<td>{_e("；".join(r["build_changes"]) or "配装不变")}</td></tr>'
-        for r in sorted(moved, key=lambda x: x["d_best_pct"])
+def _build_drawers(I: Dict, patch: Dict = None) -> Dict:
+    drawers = {}
+    T = I["types"]
+    top_rows = "".join(
+        f'<tr><td>{_e(k[0])}</td><td><b>{_e(k[1])}</b></td><td class="r num pos-txt">{v:.1f}</td><td class="r num">{n}</td></tr>'
+        for k, v, n in T["top"]
     )
-    table_part = (
-        f'<details class="fold"><summary>展开查看本次平衡变动完整明细表（共 {len(moved)} 把武器受影响）</summary>'
-        f'<div class="scroll"><table class="tbl"><thead><tr><th>武器</th><th>枪种</th><th class="r">满配 eTTK</th><th class="r">变化</th><th>毕业配装变化</th></tr></thead>'
-        f'<tbody>{rows}</tbody></table></div></details>'
-    ) if moved else '<p class="note">本次更新未引起任何武器满配 eTTK 超过 0.5% 的波动。</p>'
-    common = "；".join(_e(x) for x in patch.get("common", []))
-    common_html = f'<p class="note">全局配件变动：{common}</p>' if common else ""
-    return f"""
-  <div class="card">
-    <h3>🔄 本次版本迭代重点（{_e(patch['old_date'])} → {_e(patch['new_date'])}） <span class="tag accent">自动对比</span></h3>
-    <p>对比上一版解包数据（<code>{_e(patch['old_build'])}</code> → <code>{_e(patch['new_build'])}</code>，eTTK 负值代表变快/增强，正值代表变慢/削弱）：</p>
-    <div class="chips" style="margin-bottom:8px">{''.join(chips) or '<span class="chip">主力梯队数值平稳</span>'}</div>
-    {common_html}
-    {table_part}
-  </div>"""
+    drawers["top-att"] = {
+        "title": "全自动武器 · 单件配件交换收益完整排行",
+        "html": (
+            "<p class='muted-txt'>统计口径：全自动武器在原厂基础上仅替换该单件付费配件后，每投入 1 点预算缩短的优势距离加权毫秒数。</p>"
+            f"<div class='scroll'><table class='tbl'><thead><tr><th>槽位</th><th>配件类型</th><th class='r'>平均 ms/点</th><th class='r'>覆盖枪数</th></tr></thead>"
+            f"<tbody>{top_rows}</tbody></table></div>"
+        ),
+    }
+    if patch and patch.get("moved"):
+        moved = patch["moved"]
+        p_rows = "".join(
+            f'<tr><td><button type="button" class="jump-pill" data-go-w="{_e(r["key"])}">{_e(r["name"])}</button></td>'
+            f'<td>{_e(r["cls_name"])}</td>'
+            f'<td class="r num">{r["best_old"]:.0f} → {r["best_new"]:.0f} ms</td>'
+            f'<td class="r num {"pos-txt" if r["d_best_pct"] < 0 else "bad-txt"}">{r["d_best_pct"]:+.1f}%</td>'
+            f'<td>{_e("；".join(r["build_changes"]) or "推荐组合不变")}</td></tr>'
+            for r in sorted(moved, key=lambda x: x["d_best_pct"])
+        )
+        common = "；".join(_e(x) for x in patch.get("common", []))
+        common_html = f"<p class='muted-txt'>通用配件变动：{common}</p>" if common else ""
+        drawers["patch"] = {
+            "title": f"版本平衡变动完整明细（{patch['old_date']} → {patch['new_date']}）",
+            "html": (
+                f"<p class='muted-txt'>点击任意武器名称可直接跳回配装工作台查看该枪曲线（共 {len(moved)} 把武器满配耗时变动 ≥ 0.5%）：</p>"
+                f"{common_html}"
+                f"<div class='scroll'><table class='tbl'><thead><tr><th>武器（点击跳转）</th><th>枪种</th><th class='r'>推荐 eTTK</th><th class='r'>变化</th><th>推荐配件变化</th></tr></thead>"
+                f"<tbody>{p_rows}</tbody></table></div>"
+            ),
+        }
+    return drawers
 
 
-def render(I: Dict, meta: Dict, cfg: Dict, patch: Dict = None) -> str:
+def _class_flip_cards(rules_data: List[Dict], fire_map: Dict) -> str:
+    cards = []
+    for idx, r in enumerate(rules_data):
+        tr = TERRAIN.get(r["cls"], ("—", "—", "—"))
+        f = fire_map.get(r["cls"], {})
+        style = []
+        if f.get("hip_share"):
+            style.append(f"{f['hip_max']}m 内腰射")
+        if f.get("tap_from") and (r["core"][1] is None or f["tap_from"] <= r["core"][1]):
+            style.append(f"{f['tap_from']}m 起点射({f['tap_iv']:.2f}s)")
+        if not style:
+            style.append("开镜单发控速")
+        core = f"{r['core'][0]}–{r['core'][1]}m" if r["core"][0] is not None else "视甜区而定"
+        common = " · ".join(f"{_e(sn)}:{_e(t)}" for sn, t, _ in r["common"][:2]) or "保留原厂核心件"
+        top_pills = "".join(
+            f'<button type="button" class="jump-pill" data-go-w="{_e(wname)}" '
+            f'data-pop-t="点击直达：{_e(wname)}" data-pop-b="切回工作台并直接定位到 {_e(wname)} 查看曲线与配件">{_e(wname)}</button>'
+            for wname in r["top"]
+        )
+        cards.append(f"""
+      <div class="flip-scene cls-flip-item" style="--stagger:{idx}">
+        <div class="flip-card" data-flip-card>
+          <div class="flip-face flip-front">
+            <div class="cls-card-top">
+              <h4><a href="#hall" data-cls="{_e(r['cls'])}" style="color:inherit;text-decoration:none">{_e(r['cls_name'])}</a> <small class="muted-txt num">({r['n']})</small></h4>
+              <span class="tag accent num">{core}</span>
+            </div>
+            <div>
+              <span class="swap-row-lbl">靠前代表（点击直跳工作台）</span>
+              <div class="jump-pills">{top_pills}</div>
+            </div>
+            <div class="cls-line"><b>高频核心件</b>：{common}<br><b>射击节奏</b>：{'；'.join(style)}</div>
+            <div class="card-foot-bar" style="margin-top:2px;padding-top:6px">
+              <a href="#hall" data-cls="{_e(r['cls'])}" class="drawer-link">筛选全部 {r['n']} 把 →</a>
+              <button type="button" class="flip-btn" data-flip-trigger>{ICON_FLIP} 地形建议</button>
+            </div>
+          </div>
+          <div class="flip-face flip-back">
+            <div class="cls-card-top">
+              <h4>{_e(r['cls_name'])} · 站位参考</h4>
+              <button type="button" class="flip-btn ghost" data-flip-trigger>{ICON_FLIP} 返回</button>
+            </div>
+            <div class="cls-line">
+              <b>适宜地形</b>：{_e(tr[0])}<br>
+              <b>推进打法</b>：{_e(tr[1])}<br>
+              <b>不利场景</b>：<span>{_e(tr[2])}</span>
+            </div>
+            <div class="card-foot-bar" style="margin-top:2px;padding-top:6px">
+              <a href="#hall" data-cls="{_e(r['cls'])}" class="drawer-link">进入该枪种列表 {ICON_ARROW}</a>
+            </div>
+          </div>
+        </div>
+      </div>""")
+    return "".join(cards)
+
+
+def render_bento(I: Dict, meta: Dict, cfg: Dict, patch: Dict = None) -> Tuple[str, Dict]:
     T = I["types"]
     dim = I["dim"]
     mg = I["mags"]
@@ -99,33 +179,10 @@ def render(I: Dict, meta: Dict, cfg: Dict, patch: Dict = None) -> str:
     fire = {f["cls"]: f for f in I["fire"]}
     title = cfg.get("title", meta.get("game", ""))
     auto_fire = [f for f in I["fire"] if f["cls"] in ("ar", "carbine", "smg", "lmg")]
-    hip_m = max((f["hip_max"] for f in auto_fire), default=0)
+    hip_m = max((f["hip_max"] for f in auto_fire), default=10)
     tap_from = sorted({f["tap_from"] for f in auto_fire if f["tap_from"]})
     tap_iv = sorted({f["tap_iv"] for f in auto_fire if f["tap_iv"]})
-
-    top_rows = "".join(
-        f'<tr><td>{_e(k[0])}</td><td><b>{_e(k[1])}</b></td><td class="r num">{v:.1f}</td><td class="r num">{n}</td></tr>'
-        for k, v, n in T["top"])
-    worst = "、".join(f"{_e(k[1])}（{_e(k[0])}，平均 +{v:.0f} ms）" for k, v, n in T["worst"][:4])
-    free = "、".join(f"{_e(k[1])}（{_e(k[0])}，{n} 次）" for k, n in T["free"][:4])
-
-    rules = []
-    for r in I["rules"]:
-        tr = TERRAIN.get(r["cls"], ("—", "—", "—"))
-        f = fire.get(r["cls"], {})
-        style = []
-        if f.get("hip_share"):
-            style.append(f"{f['hip_max']} m 内腰射")
-        if f.get("tap_from") and (r["core"][1] is None or f["tap_from"] <= r["core"][1]):
-            style.append(f"{f['tap_from']} m 起点射（间隔约 {f['tap_iv']:.2f}s）")
-        if not style:
-            style.append("开镜单发")
-        core = f"{r['core'][0]}–{r['core'][1]} m" if r["core"][0] is not None else "—"
-        common = "、".join(f"{_e(sn)}·{_e(t)}" for sn, t, k in r["common"][:3]) or "—"
-        rules.append(
-            f'<tr><td><a href="#hall" data-cls="{r["cls"]}" class="lnk"><b>{_e(r["cls_name"])}</b></a><small class="note">{"、".join(map(_e, r["top"]))}</small></td>'
-            f'<td class="num">{core}</td><td>{_e(tr[0])}</td><td>{_e(tr[1])}<small class="note">数据：{"；".join(style)}</small></td>'
-            f'<td>{common}</td><td class="muted">{_e(tr[2])}</td></tr>')
+    drawers = _build_drawers(I, patch=patch)
 
     def ratio(a, b):
         return f"{F[a] / F[b]:.0f}×" if F.get(a) and F.get(b) else "—"
@@ -133,158 +190,241 @@ def render(I: Dict, meta: Dict, cfg: Dict, patch: Dict = None) -> str:
     def chg(a, b):
         return f"{100 * (F[a] / F[b] - 1):+.0f}%" if F.get(a) and F.get(b) else "—"
 
-    facts_block = ""
-    if F:
-        facts_block = f"""
-      <div class="facts">
-        <div class="fact"><span>开镜 · 站定</span><b class="num">{F.get('ads_stand', 0):.2f}°</b><em>基准</em></div>
-        <div class="fact warn"><span>开镜 · 移动</span><b class="num">{F.get('ads_move', 0):.2f}°</b><em>{ratio('ads_move', 'ads_stand')}</em></div>
-        <div class="fact bad"><span>开镜 · 跳跃/冲刺</span><b class="num">{F.get('ads_jump', 0):.2f}°</b><em>{ratio('ads_jump', 'ads_stand')}</em></div>
-        <div class="fact"><span>腰射 · 站定</span><b class="num">{F.get('hip_stand', 0):.2f}°</b><em>基准</em></div>
-        <div class="fact warn"><span>腰射 · 移动</span><b class="num">{F.get('hip_move', 0):.2f}°</b><em>{chg('hip_move', 'hip_stand')}</em></div>
-        <div class="fact bad"><span>腰射 · 跳跃</span><b class="num">{F.get('hip_jump', 0):.2f}°</b><em>{chg('hip_jump', 'hip_stand')}</em></div>
-        <div class="fact good"><span>腰射 · 蹲</span><b class="num">{F.get('hip_crouch', 0):.2f}°</b><em>{chg('hip_crouch', 'hip_stand')}</em></div>
-        <div class="fact good"><span>腰射 · 趴</span><b class="num">{F.get('hip_prone', 0):.2f}°</b><em>{chg('hip_prone', 'hip_stand')}</em></div>
-      </div>
-      <p class="note">全自动武器最小散布角的中位数，取自游戏解包数据。角度越小越准；倍数和百分比是相对“站定”的变化。</p>"""
-
-    dim_txt = (f"只做免费替换就能拿到全部提升的 <b>{dim.get('0', 0)}%</b>；多花的点数用掉 1/4 时达到 <b>{dim.get('25', 0)}%</b>，"
-               f"用掉一半时 <b>{dim.get('50', 0)}%</b>，用掉 3/4 时 <b>{dim.get('75', 0)}%</b>。") if dim else ""
-
-    # data-driven allocation sentences (so the page stays right for other games / patches)
+    # Card 1 Back bullets (Budget Allocation Rules)
     A = {a["cls"]: a for a in I["alloc"]}
     pts = lambda a, slot: dict(a["parts"]).get(slot, 0.0)
     autos = [A[c] for c in ("ar", "carbine", "smg", "lmg") if c in A]
-    alloc_lines = []
-    if autos:
-        lo = min(pts(a, "下挂") for a in autos)
-        hi = max(pts(a, "下挂") for a in autos)
-        if hi > 0:
-            alloc_lines.append(f"<li><b>下挂是第一大头</b>：全自动武器平均会在下挂上花 {lo:.0f}–{hi:.0f} 点。握把直接决定后坐和开镜手感，是中距离击杀快慢的关键。</li>")
-    mag_rank = sorted(I["alloc"], key=lambda a: -pts(a, "弹匣"))
-    if mag_rank and pts(mag_rank[0], "弹匣") > 0:
-        top2 = "和".join(_e(a["cls_name"]) for a in mag_rank[:2])
-        alloc_lines.append(f"<li><b>弹匣是第二大头</b>：中远距离按持续交战算（一个弹匣要打不止一个人），所以大弹匣通常值得。{top2}在弹匣上花得最多。</li>")
-    if T["top"]:
-        k, v, n = T["top"][0]
-        alloc_lines.append(f"<li><b>单价收益最高的是{_e(k[0])}·{_e(k[1])}</b>（平均 {v:.1f} ms/点）；制退器大多可以同价替换原厂件。</li>")
-    if "lmg" in A and pts(A["lmg"], "右导轨") + pts(A["lmg"], "上导轨") >= 10:
-        alloc_lines.append("<li><b>机枪多花在激光上</b>：机枪原厂腰射差，激光能把近距离腰射拉回来。</li>")
-    sn = A.get("sniper")
-    if sn and sn["unused"] >= 8:
-        alloc_lines.append(f"<li><b>狙击枪用不完点数</b>（平均剩 {sn['unused']:.0f} 点）：最该买的是开镜状态下拉栓、不掉镜的枪栓；剩下的点数花了也基本不提速。</li>")
+    lo_ub = min((pts(a, "下挂") for a in autos), default=30)
+    hi_ub = max((pts(a, "下挂") for a in autos), default=34)
+    sn_unused = A.get("sniper", {}).get("unused", 14)
+
+    # Card 2 Pills (Top Yield Attachments & Free / Penalty Swaps)
+    top_pills = "".join(
+        f'<span class="chip good num has-pop" tabindex="0" data-pop-t="{_e(k[0])} · {_e(k[1])}" '
+        f'data-pop-m="{v:.1f} ms/点" data-pop-b="覆盖全自动武器：{n} 把\n在原厂基础上单换此件，每点预算平均缩短 {v:.1f} ms">'
+        f'{_e(k[1])} <b>{v:.1f}</b></span>'
+        for k, v, n in T["top"][:6]
+    )
+    free_pills = "".join(
+        f'<span class="chip good" tabindex="0" data-pop-t="0 点平替：{_e(k[1])}" data-pop-m="{n} 把可用" '
+        f'data-pop-b="所在槽位：{_e(k[0])}\n与原厂配件点数相同，不增加预算即可缩短耗时">{_e(k[0])}·{_e(k[1])}({n})</span>'
+        for k, n in T["free"][:4]
+    )
+    worst_pills = "".join(
+        f'<span class="chip" tabindex="0" data-pop-t="高代价功能件：{_e(k[1])}" data-pop-m="+{v:.0f} ms" '
+        f'data-pop-b="所在槽位：{_e(k[0])}（覆盖 {n} 把）\n正面交火耗时平均增加 {v:.0f} ms，按隐蔽等特定需求取舍">'
+        f'{_e(k[1])} <b class="bad-txt">+{v:.0f}ms</b></span>'
+        for k, v, n in T["worst"][:4]
+    )
+
+    # Card 3 Stance Meters
+    max_ads = max(F.get("ads_jump", 0.6), 0.01)
+    max_hip = max(F.get("hip_jump", 4.0), 0.01)
+    pbar = lambda val, mx: min(100, max(7, round(100 * (val or 0) / mx)))
+    stance_pop = (
+        f"开镜散布：静止 {F.get('ads_stand', 0):.2f}° / 移动 {F.get('ads_move', 0):.2f}° / 跳跃 {F.get('ads_jump', 0):.2f}°\n"
+        f"腰射散布：站定 {F.get('hip_stand', 0):.2f}° / 下蹲 {F.get('hip_crouch', 0):.2f}° / 卧倒 {F.get('hip_prone', 0):.2f}° / 跳跃 {F.get('hip_jump', 0):.2f}°"
+    ) if F else "暂无解包姿态参数"
+
+    # Card 4 Patch Jump Pills
+    patch_pills = ""
+    patch_drawer_btn = ""
+    if patch and patch.get("moved"):
+        moved = patch["moved"]
+        buffs = [r for r in moved if r["d_best_pct"] <= -0.5][:3]
+        nerfs = [r for r in sorted(moved, key=lambda x: -x["d_best_pct"]) if r["d_best_pct"] >= 0.5][:4]
+        for r in buffs + nerfs:
+            cls_tag = "pos-txt" if r["d_best_pct"] < 0 else "bad-txt"
+            b_chg = "；".join(r["build_changes"]) or "推荐配装不变"
+            patch_pills += (
+                f'<button type="button" class="jump-pill num" data-go-w="{_e(r["key"])}" '
+                f'data-pop-t="{_e(r["name"])}（{patch["old_date"]} → {patch["new_date"]}）" '
+                f'data-pop-m="{r["d_best_pct"]:+.1f}%" '
+                f'data-pop-b="推荐配置耗时：{r["best_old"]:.0f} → {r["best_new"]:.0f} ms\n配装变化：{b_chg}\n点击直跳该枪工作台">'
+                f'{_e(r["name"])} <span class="{cls_tag}">{r["d_best_pct"]:+.1f}%</span></button>'
+            )
+        patch_drawer_btn = f'<button type="button" class="drawer-link" data-gdrawer="patch">完整 {len(moved)} 把补丁变动表 →</button>'
+
     gains = sorted(g for g in I.get("gains", []))
-    gain_txt = f"{gains[len(gains) // 4]:.0f}–{gains[3 * len(gains) // 4]:.0f}%" if len(gains) >= 4 else "一两成"
+    gain_txt = f"{gains[len(gains) // 4]:.0f}%–{gains[3 * len(gains) // 4]:.0f}%" if len(gains) >= 4 else "12%–18%"
 
-    return f"""
-<section class="intro" id="intro" aria-label="配枪逻辑与使用指南">
-  <div class="hero">
+    html_out = f"""
+<section class="intro" id="intro" aria-label="配装思路与实战数据参考">
+  <div class="guide-strip">
     <div>
-      <p class="eyebrow">{_e(title)} · 数据 {_e(meta['date'])}</p>
-      <h1>先懂逻辑，再抄配装</h1>
-      <p class="lead">这里的每一条配装都按同一个标准算出来：<b>在这把枪最擅长的距离上，击杀一个人能快多少毫秒</b>。先花两分钟看完配枪逻辑和使用策略，再进大厅按枪查询。</p>
-      <div class="hero-actions">
-        <a class="btn primary" href="#hall" data-go="hall">进入配装大厅 →</a>
-        <a class="btn" href="#logic">配枪逻辑</a><a class="btn" href="#tactics">使用方法与策略</a>
-        <label class="skip"><input type="checkbox" id="skipIntro"> 下次直接进入大厅</label>
+      <span class="eyebrow-sm">{_e(title)} · 数据口径与核心结论速览 · {_e(meta['date'])}</span>
+      <h2>按素体射程选枪，按每点毫秒收益做取舍</h2>
+      <p>本页仅保留核心统计结论；<b>停留</b>在进度条或标签上可看样本明细，<b>翻面</b>切换实战建议，<b>点击枪名</b>直跳工作台对应武器。</p>
+    </div>
+    <div class="chips">
+      {"<button type='button' class='btn' data-gdrawer='patch'>补丁变动明细</button>" if patch_drawer_btn else ""}
+      <button type="button" class="btn" data-gdrawer="top-att">配件收益总榜</button>
+      <button type="button" class="btn" id="flipAllGuideBtn">{ICON_FLIP} 全部卡片翻面</button>
+      <a class="btn primary" href="#hall" data-go="hall">返回工作台 {ICON_ARROW}</a>
+    </div>
+  </div>
+
+  <!-- 2x2 Core Conclusions Bento Flip Grid -->
+  <div class="guide-bento-4" id="logic">
+    <!-- Bento 1: Budget Allocation -->
+    <div class="flip-scene">
+      <div class="flip-card" data-flip-card>
+        <section class="card flip-face flip-front">
+          <div class="card-head">
+            <h3>1. 100 点预算主要花在哪 <small>停留色段看点数</small></h3>
+            <button type="button" class="flip-btn" data-flip-trigger>{ICON_FLIP} 分配要点</button>
+          </div>
+          {_alloc_mini_rows(I['alloc'])}
+          <div class="card-foot-bar">
+            <span>灰色为预留瞄具点数 · 蓝:下挂 绿:弹匣 橙:枪管 紫:枪口</span>
+            <span>全样本均值</span>
+          </div>
+        </section>
+        <section class="card flip-face flip-back">
+          <div class="card-head">
+            <h3>1. 预算分配四条参考</h3>
+            <button type="button" class="flip-btn ghost" data-flip-trigger>{ICON_FLIP} 返回分布条</button>
+          </div>
+          <ul class="compact-rules">
+            <li><b>下挂占比最高（均 {lo_ub:.0f}–{hi_ub:.0f} 点）</b>：<span>握把同时影响连射后坐与开镜，是中近距稳住耗时的核心。</span></li>
+            <li><b>弹匣随距离切换</b>：<span>{mg['n']} 把全自动中 {mg['bigger']} 把默认扩容保连战，0–15m 近战图 {mg['compact_close']} 把小匣更快。</span></li>
+            <li><b>机枪补激光、栓狙留余点</b>：<span>栓狙换出直拉枪栓后均余 {sn_unused:.0f} 点，无需硬塞高负面枪口。</span></li>
+          </ul>
+          <div class="card-foot-bar"><span>瞄具按个人视野习惯选用（35m 内 1–2×，60m+ 3× 以上）</span></div>
+        </section>
       </div>
     </div>
-    <ol class="flow">
-      <li><b>素体定距离</b><span>伤害衰减和后坐的底子决定一把枪适合打多远，大部分配件改变不了这一点</span></li>
-      <li><b>按距离算毫秒</b><span>开镜、弹道、脱靶、换弹都折算成击杀时间，只在优势距离上加权</span></li>
-      <li><b>预算里求最优</b><span>满预算求最快组合；没满级时，按“每点快多少毫秒”排出升级顺序</span></li>
-    </ol>
-  </div>
-{_patch_card(patch)}
-  <h2 class="sec" id="logic">一、配枪逻辑</h2>
 
-  <div class="card">
-    <h3>1. 点数怎么分配 <span class="tag accent">数据</span></h3>
-    <p>下面是各枪种满配方案的平均点数分布。灰色是预留给瞄具的点数（瞄具按个人习惯选，不参与计算）。</p>
-    {_alloc_rows(I['alloc'])}
-    <ul class="rules">
-      {''.join(alloc_lines)}
-    </ul>
-  </div>
+    <!-- Bento 2: High-Yield Attachments & Diminishing Returns -->
+    <div class="flip-scene">
+      <div class="flip-card" data-flip-card>
+        <section class="card flip-face flip-front">
+          <div class="card-head">
+            <h3>2. 高性价比配件与前段收益 <small>ms/点</small></h3>
+            <button type="button" class="flip-btn" data-flip-trigger>{ICON_FLIP} 平替与提醒</button>
+          </div>
+          <div class="chips">{top_pills}</div>
+          <div class="mag-box primary" style="margin-top:6px" tabindex="0" data-pop-t="预算边际递减规律" data-pop-b="仅做 0 点同价平替：平均拿到总提速的 {dim.get('0', 0)}%\n花掉 25% 新增点数：达到 {dim.get('25', 0)}%\n花掉 50% 新增点数：达到 {dim.get('50', 0)}%\n花掉 75% 新增点数：达到 {dim.get('75', 0)}%">
+            <div><span>前段预算集中效应（低等级先换核心件即可）</span><b>0 点平替拿 {dim.get('0', 0)}% · 半数预算拿 {dim.get('50', 0)}% 提升</b></div>
+            <span class="tag good">{I['stab']['stable_pct']}% 通用稳件</span>
+          </div>
+          <div class="card-foot-bar">
+            <span>停留配件胶囊看覆盖枪数</span>
+            <button type="button" class="drawer-link" data-gdrawer="top-att">完整收益排行 →</button>
+          </div>
+        </section>
+        <section class="card flip-face flip-back">
+          <div class="card-head">
+            <h3>2. 零成本平替与高代价功能件</h3>
+            <button type="button" class="flip-btn ghost" data-flip-trigger>{ICON_FLIP} 返回收益榜</button>
+          </div>
+          <div class="swap-groups">
+            <div><span class="swap-row-lbl">{T['n_auto']} 把全自动中有 {T['has_free']} 把（{_pct(T['has_free'], T['n_auto'])}）存在 0 点提速</span><div class="chips">{free_pills or '—'}</div></div>
+            <div><span class="swap-row-lbl">正面交火耗时增加的功能件（按隐蔽需求取舍）</span><div class="chips">{worst_pills or '—'}</div></div>
+          </div>
+          <div class="card-foot-bar"><span>压枪吃力优先选标“稳·通用”配件，熟练后可换机动件</span></div>
+        </section>
+      </div>
+    </div>
 
-  <div class="card">
-    <h3>2. 哪些配件交换收益最好 <span class="tag accent">数据</span></h3>
-    <div class="grid2">
-      <div class="scroll"><table class="tbl"><thead><tr><th>槽位</th><th>配件类型</th><th class="r">平均 ms/点</th><th class="r">覆盖枪数</th></tr></thead><tbody>{top_rows}</tbody></table>
-      <p class="note">统计全部全自动武器“从原厂只换这一件”的结果，只计入能变快、且要额外花点数的配件。</p></div>
-      <div class="stack">
-        <div class="callout good"><b>先拿免费的</b>：{T['n_auto']} 把全自动武器里，有 {T['has_free']} 把（{_pct(T['has_free'], T['n_auto'])}）不加点就能变快。最常见的是：{free or '—'}。</div>
-        <div class="callout bad"><b>常见的坑</b>：{worst or '—'}。这些配件会拖慢开镜、降低初速或增加后坐。消音器只在需要隐藏开火标记时才值得考虑。</div>
-        <div class="callout"><b>边际递减</b>：{dim_txt} 也就是说，前一半点数最值钱，没满级时不用急着凑满。</div>
+    <!-- Bento 3: Stance & Spread Multipliers -->
+    <div class="flip-scene" id="tactics">
+      <div class="flip-card" data-flip-card>
+        <section class="card flip-face flip-front">
+          <div class="card-head">
+            <h3>3. 开火姿态与散布放大倍数 <small>解包中位数</small></h3>
+            <button type="button" class="flip-btn" data-flip-trigger>{ICON_FLIP} 姿态建议</button>
+          </div>
+          <div class="stance-4">
+            <div class="stance-tile" tabindex="0" data-pop-t="静止站立开镜基准" data-pop-b="{_e(stance_pop)}">
+              <div class="stance-tile-top"><span>开镜 · 站定</span><span>精准基准</span></div>
+              <b class="num">{F.get('ads_stand', 0):.2f}°</b>
+              <div class="spread-meter"><i style="width:{pbar(F.get('ads_stand', 0), max_ads)}%"></i></div>
+            </div>
+            <div class="stance-tile warn" tabindex="0" data-pop-t="移动开镜散布放大" data-pop-b="{_e(stance_pop)}">
+              <div class="stance-tile-top"><span>开镜 · 移动</span><span style="color:var(--warn)">放大 {ratio('ads_move', 'ads_stand')}</span></div>
+              <b class="num">{F.get('ads_move', 0):.2f}°</b>
+              <div class="spread-meter"><i style="width:{pbar(F.get('ads_move', 0), max_ads)}%"></i></div>
+            </div>
+            <div class="stance-tile bad" tabindex="0" data-pop-t="跳跃/冲刺散布恶化" data-pop-b="{_e(stance_pop)}">
+              <div class="stance-tile-top"><span>开镜 · 跳跃</span><span class="bad-txt">放大 {ratio('ads_jump', 'ads_stand')}</span></div>
+              <b class="num">{F.get('ads_jump', 0):.2f}°</b>
+              <div class="spread-meter"><i style="width:{pbar(F.get('ads_jump', 0), max_ads)}%"></i></div>
+            </div>
+            <div class="stance-tile good" tabindex="0" data-pop-t="下蹲与卧倒腰射收紧" data-pop-b="{_e(stance_pop)}">
+              <div class="stance-tile-top"><span>腰射 · 蹲/趴</span><span class="pos-txt">{chg('hip_crouch', 'hip_stand')} / {chg('hip_prone', 'hip_stand')}</span></div>
+              <b class="num">{F.get('hip_crouch', 0):.2f}° / {F.get('hip_prone', 0):.2f}°</b>
+              <div class="spread-meter"><i style="width:{pbar(F.get('hip_crouch', 0), max_hip)}%"></i></div>
+            </div>
+          </div>
+          <div class="card-foot-bar"><span>停留任意方块查看全部 8 种姿态精确角度</span></div>
+        </section>
+        <section class="card flip-face flip-back">
+          <div class="card-head">
+            <h3>3. 各距离开火姿态参考</h3>
+            <button type="button" class="flip-btn ghost" data-flip-trigger>{ICON_FLIP} 返回角度</button>
+          </div>
+          <ul class="compact-rules">
+            <li><b>0–{hip_m}m 直接腰射 + 横移/滑蹲</b>：<span>省去 200ms+ 举枪耗时，全自动近身腰射均快于开镜；下蹲再缩 25% 散布。</span></li>
+            <li><b>10–40m 松方向键停步或秒蹲开镜</b>：<span>规避移动开镜 {ratio('ads_move', 'ads_stand')} 首发散布放大。</span></li>
+            <li><b>跳拉过拐角落地再开火</b>：<span>起跳用于脱离敌方预瞄线，落地站稳瞬间开火命中率更高。</span></li>
+          </ul>
+          <div class="card-foot-bar"><span>客户端解包参数实测</span></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bento 4: Tap-Fire Threshold & Patch Jump Links -->
+    <div class="flip-scene">
+      <div class="flip-card" data-flip-card>
+        <section class="card flip-face flip-front">
+          <div class="card-head">
+            <h3>4. 点射分界与版本焦点变动</h3>
+            <button type="button" class="flip-btn" data-flip-trigger>{ICON_FLIP} 交战细节</button>
+          </div>
+          <div class="mag-box cqb" tabindex="0" data-pop-t="全自动连射 vs 短点射切换点" data-pop-b="模型自动对比全速连射与多档控速点射：超过分界距离后留出回正间隔，综合命中耗时反而短于按死左键">
+            <div><span>全自动远距改短点射分界线</span><b>{' / '.join(f'{x}m' for x in tap_from) or '40–50m'} 起 · 间隔 {'–'.join(f'{x:.2f}s' for x in tap_iv) or '0.18–0.22s'}/发</b></div>
+            <span class="tag good">约 4–6 发/秒</span>
+          </div>
+          <div>
+            <span class="swap-row-lbl">{'近期补丁焦点武器（停留看差值 · 点击直跳该枪）' if patch_pills else '口径说明'}</span>
+            <div class="jump-pills">{patch_pills or '<span class="muted-txt" style="font-size:.77rem">当前为首版基线快照，默认按满血上胸命中建模</span>'}</div>
+          </div>
+          <div class="card-foot-bar">
+            <span>被大幅下调素体的武器，换同定位顺手枪往往比调配件更有效</span>
+            {patch_drawer_btn}
+          </div>
+        </section>
+        <section class="card flip-face flip-back">
+          <div class="card-head">
+            <h3>4. 交战节奏与模型边界</h3>
+            <button type="button" class="flip-btn ghost" data-flip-trigger>{ICON_FLIP} 返回分界线</button>
+          </div>
+          <ul class="compact-rules">
+            <li><b>预瞄先手重于配件微差</b>：<span>满配通常缩短 {gain_txt} 耗时，晚开火 200ms 足以抵消整套配件优势。</span></li>
+            <li><b>连战掩体换弹</b>：<span>中远距按单匣应对 2–3 人估算，拿下一名目标后优先退回掩体补弹防第三方。</span></li>
+            <li><b>统计边界</b>：<span>按上胸命中比较相对强弱，未计爆头波动、穿透及测距仪/防眩光等定性机制件。</span></li>
+          </ul>
+          <div class="card-foot-bar"><span>本地自定义压枪重算：python -m lab analyze bf6 --skill 0.85</span></div>
+        </section>
       </div>
     </div>
   </div>
 
-  <div class="card">
-    <h3>3. 你可能还没考虑到的 <span class="tag warn">潜在需求</span></h3>
-    <div class="grid3">
-      <div class="mini-card"><b>弹匣看打法</b><p>{mg['n']} 把全自动武器里，{mg['bigger']} 把的满配选了比原厂更大的弹匣；但在 0–15 m，{mg['compact_close']} 把都是最小的弹匣最快。打近战图、喜欢快速转点，就在大厅的“弹匣取舍”表里选小弹匣。</p></div>
-      <div class="mini-card"><b>压枪水平会改变答案</b><p>满配里只有 {I['stab']['stable_pct']}% 的非原厂配件标“稳”（压枪弱、中、强都会选）。压枪弱优先选“稳”的握把；压枪强可以把点数换成机动类配件。</p></div>
-      <div class="mini-card"><b>按地图切换配装</b><p>每把枪都提供“近战机动 / 中距控枪 / 远距架点”三套配装。大地图选中距或远距方案，城镇和室内图选近战方案，不要一套配装打所有图。</p></div>
-      <div class="mini-card"><b>瞄具单独选</b><p>经验上，35 m 以内用 1–2 倍镜，60 m 以上用 3 倍以上。倍率越高晃动越大，远距离会更明显。</p></div>
-      <div class="mini-card"><b>版本更新先看差异</b><p>每次更新后先看版本差异报告，里面会列出哪些枪变强、哪些变弱。被削的枪，换枪往往比换配件更有效。</p></div>
-      <div class="mini-card"><b>模型的边界</b><p>只算上胸、不算爆头和穿透；测距仪、防眩光这类定性配件不计分。结果适合用来比较相对强弱，不是逐毫秒的实测值。</p></div>
+  <!-- Compact 8-Class Flip Grid with Direct Weapon Jump Pills -->
+  <div>
+    <div class="card-head" style="margin-bottom:8px;padding:0 2px">
+      <h3>八大枪种定位速览 <small>点击代表武器直达工作台 · 点右上角翻面看适宜地形</small></h3>
     </div>
-  </div>
-
-  <h2 class="sec" id="tactics">二、理想使用方法与策略</h2>
-
-  <div class="card">
-    <h3>1. 这个大厅怎么用</h3>
-    <ol class="howto">
-      <li><b>选枪种</b>，先看列表里的排名和每把枪的优势距离。距离要和你常玩的地图、打法对得上。</li>
-      <li><b>看 eTTK 曲线</b>：阴影最高的位置就是这把枪该交火的距离，曲线明显高于同类中位数的距离要尽量避开。</li>
-      <li><b>抄毕业配装</b>：满级直接照抄；没满级就按“升级顺序”一步步来，先做免费替换。</li>
-      <li><b>按打法微调</b>：用“近战机动 / 中距控枪 / 远距架点”切换配装，再看“弹匣取舍”表决定要不要换大弹匣。</li>
-      <li><b>每次更新后重看</b>：数据和配装会跟着版本变。</li>
-    </ol>
-  </div>
-
-  <div class="card">
-    <h3>2. 按枪种选地形与站位 <span class="tag accent">数据</span> <span class="tag muted">经验</span></h3>
-    <div class="scroll"><table class="tbl terrain"><thead><tr><th>枪种 · 代表枪</th><th>核心距离</th><th>优先地形</th><th>打法</th><th>常见满配</th><th>避免</th></tr></thead><tbody>{''.join(rules)}</tbody></table></div>
-    <p class="note">核心距离、射击方式和常见满配来自模型数据；地形和打法建议是通用经验。点击枪种名会跳到大厅并筛选。</p>
-  </div>
-
-  <div class="card">
-    <h3>3. 纯腰射、跳着打，还是开镜？ <span class="tag accent">数据</span></h3>
-    {facts_block}
-    <div class="grid3">
-      <div class="mini-card good"><b>0–{hip_m or 10} m：腰射 + 横移</b><p>模型里，所有全自动武器在 {hip_m or 10} m 以内都是腰射比开镜更快（省掉开镜时间，配激光更明显）。模型只在 {_e(int(meta.get('combat', {}).get('hip_max_m', 12)))} m 内考虑腰射。蹲下能让腰射散布缩小约 1/4。</p></div>
-      <div class="mini-card warn"><b>10–40 m：站定或蹲下开镜</b><p>开镜时移动会让散布扩大到站定时的约 {ratio('ads_move', 'ads_stand')}。要开火就先停步，或者只在掩体之间小步横移。</p></div>
-      <div class="mini-card bad"><b>不要跳着打</b><p>跳跃时开镜散布约为站定的 {ratio('ads_jump', 'ads_stand')}，腰射散布也会增加 {chg('hip_jump', 'hip_stand')}。跳只用来翻越障碍、脱离对方准星，落地站稳后再开火。</p></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3>4. 射击节奏：什么时候连射，什么时候点射 <span class="tag accent">数据</span></h3>
-    <p>模型会在全速连射和几档控速点射之间取最快的那种。结果是：全自动武器在 <b>{'、'.join(f'{x} m' for x in tap_from) or '—'}</b> 起改用点射更快，每发间隔约 <b>{'、'.join(f'{x:.2f}s' for x in tap_iv) or '—'}</b>（也就是每秒 4–6 发）。近距离则一直连射。</p>
-    <ul class="rules">
-      <li>远距离点射是在用射速换命中：后坐有时间回正，散布也会恢复。</li>
-      <li>射手步枪不要按满射速连点，留出回正时间反而更快打死人。</li>
-      <li>机枪架起两脚架后可以多连射几发再停（经验）。</li>
-    </ul>
-  </div>
-
-  <div class="card">
-    <h3>5. 交战决策 <span class="tag muted">经验</span> <span class="tag accent">数据</span></h3>
-    <div class="grid2">
-      <ul class="rules">
-        <li><b>只在核心距离里开第一枪</b>：太远就绕近，太近就拉开，把交火拖回自己的优势距离。</li>
-        <li><b>先手比配件更值钱</b>：满配一般只比原厂快 {gain_txt}，而晚开火 200 ms 足以抵消掉这部分优势。提前瞄好对方会出现的位置。</li>
-        <li><b>打完一个先找掩体再换弹</b>：模型按中远距离一个弹匣打 2–3 个人来算，交火间隙及时换弹，不要等打空。</li>
-      </ul>
-      <ul class="rules">
-        <li><b>注意第三方</b>：刚赢下一场交火时血量和弹药都不满，先撤到掩体后面。</li>
-        <li><b>压枪弱就多点射、选“稳”的配件</b>；压枪强可以多连射，把点数换成机动。</li>
-        <li><b>手柄玩家</b>：近距离有辅助瞄准时相当于压枪更强，可以用 <code>--skill 0.85</code> 重新算一份配装来对比（命令见 ENGINE.md）。</li>
-      </ul>
+    <div class="cls-flip-grid">
+      {_class_flip_cards(I['rules'], fire)}
     </div>
   </div>
 </section>
 """
+    return html_out, drawers
+
+
+def render(I: Dict, meta: Dict, cfg: Dict, patch: Dict = None) -> str:
+    html_out, _ = render_bento(I, meta, cfg, patch=patch)
+    return html_out

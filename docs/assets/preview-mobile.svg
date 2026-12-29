@@ -1,79 +1,94 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 680" font-family="Segoe UI, PingFang SC, Microsoft YaHei, system-ui, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 680" font-family="Inter, Segoe UI, PingFang SC, Microsoft YaHei, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="mBrand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="mArea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
   <!-- Phone Frame -->
-  <rect x="10" y="8" width="400" height="664" rx="38" fill="#0B0E14" stroke="#263042" stroke-width="3"/>
-  <!-- Top Bar -->
-  <rect x="13" y="12" width="394" height="58" rx="34" fill="#131822"/>
-  <circle cx="34" cy="44" r="6" fill="#FF6B2B"/>
-  <text x="46" y="49" fill="#F1F5F9" font-size="14" font-weight="800">战地6 · 素体与收益率速查</text>
-  <rect x="228" y="34" width="74" height="20" rx="10" fill="#1D2B4A"/>
-  <text x="265" y="48" text-anchor="middle" fill="#6EA0FF" font-size="10" font-weight="700">宽屏大厅 ↗</text>
-  <rect x="308" y="34" width="84" height="20" rx="10" fill="#1B2230"/>
-  <text x="350" y="48" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-weight="600">v2026-12-08</text>
+  <rect x="10" y="8" width="400" height="664" rx="38" fill="#090D16" stroke="#25324A" stroke-width="3"/>
+  <!-- Frosted Top Bar -->
+  <rect x="13" y="12" width="394" height="58" rx="34" fill="#111726"/>
+  <rect x="26" y="27" width="28" height="28" rx="8" fill="url(#mBrand)"/>
+  <text x="40" y="45" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800">BF</text>
+  <text x="62" y="39" fill="#EDF2FC" font-size="13.5" font-weight="800">战地 6 · 配装与数据参考</text>
+  <text x="62" y="54" fill="#93A3BC" font-size="9.5">数据 2026-12-08 · 支持卡片 3D 翻面速览</text>
+  <rect x="252" y="30" width="76" height="24" rx="8" fill="#172746"/>
+  <text x="290" y="46" text-anchor="middle" fill="#60A5FA" font-size="10" font-weight="700">宽屏工作台</text>
+  <rect x="334" y="30" width="60" height="24" rx="8" fill="#182134" stroke="#25324A"/>
+  <text x="364" y="46" text-anchor="middle" fill="#EDF2FC" font-size="10" font-weight="700">反转主题</text>
 
-  <!-- Bottom Sheet Overlay Preview -->
-  <rect x="13" y="78" width="394" height="532" rx="22" fill="#131822" stroke="#263042"/>
-  <text x="30" y="108" fill="#F1F5F9" font-size="17" font-weight="800">M433 ★</text>
-  <rect x="100" y="93" width="88" height="20" rx="8" fill="#1B2230"/>
-  <text x="144" y="107" text-anchor="middle" fill="#94A3B8" font-size="10">突击步枪 · 全自动</text>
-  <text x="30" y="127" fill="#94A3B8" font-size="10.5">优势：中近（核心 10–60m）· 满配 eTTK 902ms (快 7.7%)</text>
-  <line x1="13" y1="138" x2="407" y2="138" stroke="#263042"/>
+  <!-- Animated Spring Drawer Preview -->
+  <rect x="13" y="78" width="394" height="532" rx="22" fill="#111726" stroke="#384B6E"/>
+  <rect x="191" y="86" width="38" height="4" rx="2" fill="#384B6E"/>
+  <text x="30" y="112" fill="#EDF2FC" font-size="17" font-weight="800">M433</text>
+  <rect x="86" y="97" width="92" height="20" rx="8" fill="#182134" stroke="#25324A"/>
+  <text x="132" y="111" text-anchor="middle" fill="#93A3BC" font-size="10">突击步枪 · 全自动</text>
+  <text x="30" y="130" fill="#93A3BC" font-size="10.5">优势区间：中近（核心 10–60m）· 推荐配置 902ms (-7.7%)</text>
+  <line x1="13" y1="140" x2="407" y2="140" stroke="#25324A"/>
 
-  <!-- Mode Switch (v1.1) -->
-  <rect x="28" y="146" width="364" height="30" rx="9" fill="#0B0E14" stroke="#263042"/>
-  <rect x="32" y="149" width="178" height="24" rx="7" fill="#1B2230"/>
-  <text x="121" y="165" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="700">交换收益率 · 弹匣取舍</text>
-  <text x="301" y="165" text-anchor="middle" fill="#94A3B8" font-size="10.5" font-weight="600">面板四维 · 低阶过渡</text>
+  <!-- Mode Switch -->
+  <rect x="28" y="148" width="364" height="30" rx="10" fill="#090D16" stroke="#25324A"/>
+  <rect x="32" y="151" width="178" height="24" rx="7" fill="#182134"/>
+  <text x="121" y="167" text-anchor="middle" fill="#EDF2FC" font-size="10.5" font-weight="700">毫秒收益率 · 弹匣对比</text>
+  <text x="301" y="167" text-anchor="middle" fill="#93A3BC" font-size="10.5" font-weight="600">面板四维 · 早期过渡</text>
 
-  <!-- Mini SVG eTTK Chart -->
-  <rect x="28" y="184" width="364" height="92" rx="9" fill="#0B0E14" stroke="#263042"/>
-  <line x1="56" y1="205" x2="378" y2="205" stroke="#263042"/>
-  <line x1="56" y1="232" x2="378" y2="232" stroke="#263042"/>
-  <line x1="56" y1="258" x2="378" y2="258" stroke="#263042"/>
-  <text x="50" y="208" text-anchor="end" fill="#94A3B8" font-size="8.5">2000</text>
-  <text x="50" y="235" text-anchor="end" fill="#94A3B8" font-size="8.5">1000</text>
-  <text x="50" y="261" text-anchor="end" fill="#94A3B8" font-size="8.5">0</text>
-  <polyline points="60,248 115,242 175,233 240,221 310,204 374,193" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 3"/>
-  <polyline points="60,250 115,246 175,239 240,229 310,214 374,200" fill="none" stroke="#FF6B2B" stroke-width="2.2"/>
-  <text x="64" y="271" fill="#94A3B8" font-size="8.5">橙实线：满配 eTTK   灰虚线：原厂（10m 403→298ms · 50m 1045→893ms）</text>
+  <!-- Interactive Mini SVG eTTK Chart -->
+  <rect x="28" y="186" width="364" height="92" rx="10" fill="#090D16" stroke="#25324A"/>
+  <line x1="56" y1="207" x2="378" y2="207" stroke="#25324A"/>
+  <line x1="56" y1="234" x2="378" y2="234" stroke="#25324A"/>
+  <line x1="56" y1="260" x2="378" y2="260" stroke="#25324A"/>
+  <text x="50" y="210" text-anchor="end" fill="#93A3BC" font-size="8.5">2000</text>
+  <text x="50" y="237" text-anchor="end" fill="#93A3BC" font-size="8.5">1000</text>
+  <text x="50" y="263" text-anchor="end" fill="#93A3BC" font-size="8.5">0</text>
+  <polygon points="60,252 115,248 175,241 240,231 310,216 374,202 374,260 60,260" fill="url(#mArea)"/>
+  <polyline points="60,250 115,244 175,235 240,223 310,206 374,195" fill="none" stroke="#93A3BC" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <polyline points="60,252 115,248 175,241 240,231 310,216 374,202" fill="none" stroke="#60A5FA" stroke-width="2.3"/>
+  <circle cx="240" cy="231" r="3.5" fill="#60A5FA"/>
+  <text x="64" y="273" fill="#93A3BC" font-size="8.5">高亮实线：推荐配置   灰虚线：原厂素体（轻触节点查看逐距离对比）</text>
 
-  <!-- Yield Items Table -->
-  <text x="28" y="294" fill="#94A3B8" font-size="10.5" font-weight="700">毕业配装与单件收益率（90/90点 · 预留10点瞄具）</text>
-  <rect x="28" y="300" width="364" height="106" rx="9" fill="#0B0E14" stroke="#263042"/>
-  <text x="38" y="320" fill="#F1F5F9" font-size="10.5">下挂：矮型宽型握把 (45点)</text>
-  <text x="330" y="320" text-anchor="end" fill="#22C55E" font-size="10.5" font-weight="700">1.1 ms/点</text>
-  <text x="380" y="320" text-anchor="end" fill="#22C55E" font-size="10" font-weight="700">稳</text>
+  <!-- Recommended Items Table -->
+  <text x="28" y="295" fill="#93A3BC" font-size="10.5" font-weight="700">推荐配件组合与单件收益（占用 90/90点 · 预留10点瞄具）</text>
+  <rect x="28" y="301" width="364" height="106" rx="10" fill="#090D16" stroke="#25324A"/>
+  <text x="38" y="321" fill="#EDF2FC" font-size="10.5">下挂：矮型宽型握把 (45点)</text>
+  <text x="318" y="321" text-anchor="end" fill="#34D399" font-size="10.5" font-weight="700">1.1 ms/点</text>
+  <text x="382" y="321" text-anchor="end" fill="#34D399" font-size="9.5" font-weight="700">稳 · 通用</text>
 
-  <text x="38" y="344" fill="#F1F5F9" font-size="10.5">弹匣：36 发弹匣 (15点)</text>
-  <text x="330" y="344" text-anchor="end" fill="#22C55E" font-size="10.5" font-weight="700">2.4 ms/点</text>
-  <text x="380" y="344" text-anchor="end" fill="#22C55E" font-size="10" font-weight="700">稳</text>
+  <text x="38" y="345" fill="#EDF2FC" font-size="10.5">弹匣：36 发弹匣 (15点)</text>
+  <text x="318" y="345" text-anchor="end" fill="#34D399" font-size="10.5" font-weight="700">2.4 ms/点</text>
+  <text x="382" y="345" text-anchor="end" fill="#34D399" font-size="9.5" font-weight="700">稳 · 通用</text>
 
-  <text x="38" y="368" fill="#F1F5F9" font-size="10.5">上导轨：5 毫瓦绿色 (10点)</text>
-  <text x="330" y="368" text-anchor="end" fill="#22C55E" font-size="10.5" font-weight="700">2.5 ms/点</text>
-  <text x="380" y="368" text-anchor="end" fill="#F59E0B" font-size="10" font-weight="700">打法</text>
+  <text x="38" y="369" fill="#EDF2FC" font-size="10.5">上导轨：5 毫瓦绿色 (10点)</text>
+  <text x="318" y="369" text-anchor="end" fill="#34D399" font-size="10.5" font-weight="700">2.5 ms/点</text>
+  <text x="382" y="369" text-anchor="end" fill="#FBBF24" font-size="9.5" font-weight="700">随手感</text>
 
-  <text x="38" y="392" fill="#F1F5F9" font-size="10.5">枪口：双孔制退器 (10点)</text>
-  <text x="330" y="392" text-anchor="end" fill="#22C55E" font-size="10.5" font-weight="700">免费提速</text>
-  <text x="380" y="392" text-anchor="end" fill="#22C55E" font-size="10" font-weight="700">稳</text>
+  <text x="38" y="393" fill="#EDF2FC" font-size="10.5">枪口：双孔制退器 (10点)</text>
+  <text x="318" y="393" text-anchor="end" fill="#34D399" font-size="10.5" font-weight="700">同点平替</text>
+  <text x="382" y="393" text-anchor="end" fill="#34D399" font-size="9.5" font-weight="700">稳 · 通用</text>
 
   <!-- Magazine Trade-off Mini Box -->
-  <text x="28" y="424" fill="#94A3B8" font-size="10.5" font-weight="700">弹匣取舍（中远距持续交战大弹匣占优 · 0-15m小弹匣最快）</text>
-  <rect x="28" y="430" width="364" height="52" rx="9" fill="#0B0E14" stroke="#263042"/>
-  <text x="38" y="450" fill="#94A3B8" font-size="10">20 发弹匣：近 278ms (最快) · 中 816ms · 远 1957ms</text>
-  <text x="38" y="471" fill="#F1F5F9" font-size="10" font-weight="700">36 发弹匣 (满配)：近 295ms · 中 822ms · 远 1574ms (占优)</text>
+  <text x="28" y="424" fill="#93A3BC" font-size="10.5" font-weight="700">弹匣容量与距离取舍对比（绿色为对应距离耗时最短项）</text>
+  <rect x="28" y="430" width="364" height="52" rx="10" fill="#090D16" stroke="#25324A"/>
+  <text x="38" y="450" fill="#93A3BC" font-size="10">20 发弹匣：近距 278ms (最短) · 中距 816ms · 远距 1957ms</text>
+  <text x="38" y="471" fill="#EDF2FC" font-size="10" font-weight="700">36 发弹匣 (默认推荐)：近距 295ms · 中距 822ms · 远距 1574ms</text>
 
   <!-- Upgrade Order Strip -->
-  <rect x="28" y="490" width="364" height="32" rx="8" fill="#1B2230"/>
-  <rect x="28" y="490" width="4" height="32" rx="2" fill="#22C55E"/>
-  <text x="40" y="510" fill="#F1F5F9" font-size="10.5" font-weight="600">升级顺序：#1 双孔制退器(0点) → #2 36发弹匣 → #3 宽型握把</text>
+  <rect x="28" y="490" width="364" height="32" rx="9" fill="#182134"/>
+  <rect x="28" y="490" width="4" height="32" rx="2" fill="#34D399"/>
+  <text x="40" y="510" fill="#EDF2FC" font-size="10.5" font-weight="600">过渡参考：#1 双孔制退器(0点) → #2 36发弹匣 → #3 宽型握把</text>
 
-  <rect x="28" y="532" width="364" height="36" rx="10" fill="#FF6B2B"/>
-  <text x="210" y="555" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">复制当前收益率毕业配装与升级顺序</text>
+  <rect x="28" y="532" width="364" height="36" rx="11" fill="#3B82F6"/>
+  <text x="210" y="555" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">复制当前推荐配装与过渡顺序</text>
 
-  <!-- Bottom Thumb Nav (v1.1) -->
-  <rect x="13" y="610" width="394" height="58" rx="28" fill="#131822"/>
-  <line x1="13" y1="610" x2="407" y2="610" stroke="#263042"/>
-  <text x="68" y="644" text-anchor="middle" fill="#FF6B2B" font-size="11" font-weight="800">配装速查</text>
-  <text x="162" y="644" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="600">eTTK天梯</text>
-  <text x="256" y="644" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="600">我的收藏</text>
-  <text x="350" y="644" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="600">逻辑与策略</text>
+  <!-- Floating Glass Bottom Nav -->
+  <rect x="13" y="610" width="394" height="58" rx="28" fill="#111726"/>
+  <line x1="13" y1="610" x2="407" y2="610" stroke="#25324A"/>
+  <text x="68" y="644" text-anchor="middle" fill="#60A5FA" font-size="11" font-weight="800">配装参考</text>
+  <text x="162" y="644" text-anchor="middle" fill="#93A3BC" font-size="11" font-weight="600">耗时排行</text>
+  <text x="256" y="644" text-anchor="middle" fill="#93A3BC" font-size="11" font-weight="600">本机收藏</text>
+  <text x="350" y="644" text-anchor="middle" fill="#93A3BC" font-size="11" font-weight="600">数据说明</text>
 </svg>

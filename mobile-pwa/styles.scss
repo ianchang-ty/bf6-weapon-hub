@@ -1,0 +1,86 @@
+// Sass (SCSS) source architecture for BF6 Weapon Hub Mobile & Responsive PWA
+// Compiled output is kept in sync in ./styles.css so zero-dependency offline PWA,
+// strict CSP (style-src 'self'), and Android WebView builds work out of the box.
+
+$font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+$font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+$radius-lg: 16px;
+$radius-md: 12px;
+$radius-sm: 9px;
+$ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+$bp-grid: 680px;
+$bp-xs: 460px;
+
+@mixin dark-tokens {
+  --bg: #090d16;
+  --mesh-1: rgba(59, 130, 246, 0.14);
+  --mesh-2: rgba(16, 185, 129, 0.08);
+  --surface: #111726;
+  --surface-glass: rgba(17, 23, 38, 0.84);
+  --surface-2: #182134;
+  --surface-3: #202c45;
+  --surface-flip: linear-gradient(145deg, #16233d, #111726);
+  --border: #25324a;
+  --border-strong: #384b6e;
+  --text: #edf2fc;
+  --muted: #93a3bc;
+  --accent: #3b82f6;
+  --accent-bright: #60a5fa;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --accent-glow: rgba(59, 130, 246, 0.28);
+  --good: #34d399;
+  --good-bg: rgba(52, 211, 153, 0.14);
+  --bad: #f87171;
+  --bad-bg: rgba(248, 113, 113, 0.14);
+  --warn: #fbbf24;
+  --warn-bg: rgba(251, 191, 36, 0.15);
+  --blue: #60a5fa;
+  --blue-bg: rgba(96, 165, 250, 0.16);
+  --shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+}
+
+@mixin light-tokens {
+  --bg: #f4f7fb;
+  --mesh-1: rgba(37, 99, 235, 0.08);
+  --mesh-2: rgba(5, 150, 105, 0.06);
+  --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.86);
+  --surface-2: #eef3fa;
+  --surface-3: #e2eaf5;
+  --surface-flip: linear-gradient(145deg, #eaf1ff, #ffffff);
+  --border: #d9e2ef;
+  --border-strong: #bccbe0;
+  --text: #0f172a;
+  --muted: #5b687e;
+  --accent: #2563eb;
+  --accent-bright: #2563eb;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(37, 99, 235, 0.11);
+  --accent-glow: rgba(37, 99, 235, 0.22);
+  --good: #059669;
+  --good-bg: rgba(5, 150, 105, 0.12);
+  --bad: #dc2626;
+  --bad-bg: rgba(220, 38, 38, 0.11);
+  --warn: #d97706;
+  --warn-bg: rgba(217, 119, 6, 0.13);
+  --blue: #2563eb;
+  --blue-bg: rgba(37, 99, 235, 0.12);
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 10px 26px -6px rgba(15, 23, 42, 0.08);
+}
+
+:root {
+  @include dark-tokens;
+}
+:root[data-theme="light"] {
+  @include light-tokens;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    @include light-tokens;
+  }
+}
+
+// Component modules: .app-header, .w-flip-scene (3D rotateY card flip with explicit
+// inactive-face opacity/visibility isolation), .bento-grid, .sheet-backdrop (spring drawer),
+// custom dark/light ::-webkit-scrollbar, and .ettk-svg (animated curve).

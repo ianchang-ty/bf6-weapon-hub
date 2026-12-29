@@ -136,6 +136,40 @@ class BundleIntegrityTests(unittest.TestCase):
             self.assertIsNone(re.search(r'\bstyle\s*=\s*["\']', txt), f"CSP inline style found in {fname}")
             self.assertIsNone(re.search(r'\bonclick\s*=', txt), f"CSP inline handler found in {fname}")
 
+    def test_web_ui_copy_and_css3_interactions(self):
+        import re
+
+        emoji_re = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+        disallowed_phrases = (
+            "先懂逻辑", "再抄配装", "照抄", "潜在需求", "先白嫖", "未满级无需焦虑", "严禁跳着开火",
+        )
+        hall_path = os.path.join(ROOT, "docs", "reports", "bf6", "20261208_1208", "hall.html")
+        targets = [
+            hall_path,
+            os.path.join(ROOT, "mobile-pwa", "index.html"),
+            os.path.join(ROOT, "mobile-pwa", "app.js"),
+            os.path.join(ROOT, "mobile-pwa", "styles.css"),
+        ]
+        for p in targets:
+            with open(p, encoding="utf-8") as f:
+                txt = f.read()
+            self.assertIsNone(emoji_re.search(txt), f"Unexpected decorative emoji in {p}")
+            for phrase in disallowed_phrases:
+                self.assertNotIn(phrase, txt, f"Disallowed mechanical/preachy phrase '{phrase}' in {p}")
+
+        with open(hall_path, encoding="utf-8") as f:
+            hall_txt = f.read()
+        self.assertIn("preserve-3d", hall_txt)
+        self.assertIn("rotateY(180deg)", hall_txt)
+        self.assertIn("peerCmpBtn", hall_txt)
+        self.assertIn("data-pop-t", hall_txt)
+        self.assertIn("drawerBackdrop", hall_txt)
+
+        with open(os.path.join(ROOT, "mobile-pwa", "styles.css"), encoding="utf-8") as f:
+            pwa_css = f.read()
+        self.assertIn("preserve-3d", pwa_css)
+        self.assertIn("rotateY(180deg)", pwa_css)
+
     def test_docs_links_and_folding(self):
         import re
 
