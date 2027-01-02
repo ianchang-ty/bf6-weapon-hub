@@ -11,174 +11,187 @@
   </defs>
   <rect width="960" height="540" rx="16" fill="#090D16" stroke="#243047" stroke-width="2"/>
 
-  <!-- Frosted SaaS Top Header -->
-  <rect x="1" y="1" width="958" height="58" rx="15" fill="#111726"/>
-  <line x1="0" y1="59" x2="960" y2="59" stroke="#243047"/>
-  <rect x="20" y="13" width="34" height="34" rx="9" fill="url(#brandG)"/>
-  <text x="37" y="35" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">BF</text>
-  <text x="64" y="27" fill="#ECF2FC" font-size="15" font-weight="800">战地风云 6 · 武器配装与数据参考</text>
-  <text x="64" y="45" fill="#93A3BC" font-size="10.5">数据版本 2026-12-08（构建 20261208_1208） · 基准假设：60% 压枪补偿 / 上胸半径 0.25 m</text>
+  <!-- Compact Single-Row Frosted Top Header -->
+  <rect x="1" y="1" width="958" height="48" rx="15" fill="#111726"/>
+  <line x1="0" y1="49" x2="960" y2="49" stroke="#243047"/>
+  <rect x="18" y="11" width="28" height="28" rx="8" fill="url(#brandG)"/>
+  <text x="32" y="29" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800">BF</text>
+  <text x="56" y="30" fill="#ECF2FC" font-size="14" font-weight="800">战地风云 6 · 武器配装与数据参考</text>
 
-  <!-- Segmented Nav & Theme Flip -->
-  <rect x="522" y="15" width="234" height="30" rx="10" fill="#172033" stroke="#243047"/>
-  <rect x="525" y="18" width="98" height="24" rx="7" fill="#111726"/>
-  <text x="574" y="34" text-anchor="middle" fill="#ECF2FC" font-size="11" font-weight="700">配装工作台</text>
-  <text x="689" y="34" text-anchor="middle" fill="#93A3BC" font-size="11" font-weight="600">配装思路与实战数据</text>
+  <rect x="530" y="10" width="226" height="28" rx="9" fill="#172033" stroke="#243047"/>
+  <rect x="533" y="13" width="96" height="22" rx="7" fill="#111726"/>
+  <text x="581" y="28" text-anchor="middle" fill="#ECF2FC" font-size="10.5" font-weight="700">配装工作台</text>
+  <text x="692" y="28" text-anchor="middle" fill="#93A3BC" font-size="10.5" font-weight="600">配装思路与实战数据</text>
 
-  <rect x="764" y="15" width="84" height="30" rx="9" fill="#111726" stroke="#243047"/>
-  <text x="806" y="34" text-anchor="middle" fill="#ECF2FC" font-size="11" font-weight="600">手机速查版</text>
-  <rect x="854" y="15" width="86" height="30" rx="9" fill="#172033" stroke="#354666"/>
-  <text x="897" y="34" text-anchor="middle" fill="#60A5FA" font-size="11" font-weight="700">主题反转</text>
+  <rect x="764" y="10" width="84" height="28" rx="8" fill="#111726" stroke="#243047"/>
+  <text x="806" y="28" text-anchor="middle" fill="#ECF2FC" font-size="10.5" font-weight="600">手机速查版</text>
+  <rect x="854" y="10" width="86" height="28" rx="8" fill="#172033" stroke="#364869"/>
+  <text x="897" y="28" text-anchor="middle" fill="#60A5FA" font-size="10.5" font-weight="700">主题反转</text>
 
-  <!-- Left Ranked Weapon List -->
-  <text x="24" y="82" fill="#93A3BC" font-size="10.5" font-weight="800">突击步枪 · 12 把</text>
-  <rect x="20" y="92" width="250" height="60" rx="12" fill="#111726" stroke="#60A5FA" stroke-width="1.8"/>
-  <rect x="20" y="102" width="3.5" height="40" rx="2" fill="#60A5FA"/>
-  <text x="32" y="113" fill="#93A3BC" font-size="10.5" font-weight="700">#1</text>
-  <text x="52" y="113" fill="#ECF2FC" font-size="13" font-weight="800">M433</text>
-  <text x="256" y="113" text-anchor="end" fill="#ECF2FC" font-size="13" font-weight="800">902 ms</text>
-  <rect x="32" y="121" width="48" height="16" rx="8" fill="#172746"/>
-  <text x="56" y="133" text-anchor="middle" fill="#60A5FA" font-size="9.5" font-weight="700">优：中近</text>
-  <text x="88" y="133" fill="#93A3BC" font-size="10">核心 10–60m · 缩短 7.7%</text>
-  <rect x="32" y="142" width="224" height="4" rx="2" fill="#172033"/>
-  <rect x="32" y="142" width="182" height="4" rx="2" fill="url(#brandG)"/>
+  <!-- Left Ranked Weapon Sidebar -->
+  <text x="22" y="72" fill="#93A3BC" font-size="10" font-weight="800">突击步枪 · 12</text>
+  <rect x="18" y="80" width="242" height="56" rx="11" fill="#111726" stroke="#60A5FA" stroke-width="1.8"/>
+  <rect x="18" y="89" width="3" height="38" rx="1.5" fill="#60A5FA"/>
+  <text x="30" y="100" fill="#93A3BC" font-size="10" font-weight="700">#1</text>
+  <text x="48" y="100" fill="#ECF2FC" font-size="12.5" font-weight="800">TR-7</text>
+  <text x="246" y="100" text-anchor="end" fill="#ECF2FC" font-size="12.5" font-weight="800">744 ms</text>
+  <rect x="30" y="107" width="38" height="15" rx="7" fill="#172746"/>
+  <text x="49" y="118" text-anchor="middle" fill="#60A5FA" font-size="9" font-weight="700">中近</text>
+  <text x="75" y="118" fill="#93A3BC" font-size="9.5">突击步枪 · -12.6%</text>
+  <rect x="30" y="127" width="216" height="3.5" rx="2" fill="#172033"/>
+  <rect x="30" y="127" width="186" height="3.5" rx="2" fill="url(#brandG)"/>
 
-  <rect x="20" y="160" width="250" height="54" rx="12" fill="#111726" stroke="#22D3EE"/>
-  <text x="32" y="181" fill="#93A3BC" font-size="10.5" font-weight="700">#2</text>
-  <text x="52" y="181" fill="#ECF2FC" font-size="13" font-weight="700">KORD 6P67</text>
-  <rect x="128" y="169" width="34" height="16" rx="8" fill="#113242"/>
-  <text x="145" y="180" text-anchor="middle" fill="#22D3EE" font-size="9.5" font-weight="700">基准</text>
-  <text x="256" y="181" text-anchor="end" fill="#ECF2FC" font-size="13" font-weight="700">835 ms</text>
-  <text x="32" y="200" fill="#93A3BC" font-size="10">突击步枪 · 核心 15–50m · 缩短 19.0%</text>
+  <rect x="18" y="143" width="242" height="50" rx="11" fill="#111726" stroke="#243047"/>
+  <text x="30" y="162" fill="#93A3BC" font-size="10" font-weight="700">#2</text>
+  <text x="48" y="162" fill="#ECF2FC" font-size="12" font-weight="700">AK4D</text>
+  <text x="246" y="162" text-anchor="end" fill="#ECF2FC" font-size="12" font-weight="700">801 ms</text>
+  <text x="30" y="180" fill="#93A3BC" font-size="9.5">突击步枪 · 中近 · -14.2%</text>
 
-  <rect x="20" y="222" width="250" height="54" rx="12" fill="#111726" stroke="#243047"/>
-  <text x="32" y="243" fill="#93A3BC" font-size="10.5" font-weight="700">#3</text>
-  <text x="52" y="243" fill="#ECF2FC" font-size="13" font-weight="700">AK4D</text>
-  <text x="256" y="243" text-anchor="end" fill="#ECF2FC" font-size="13" font-weight="700">801 ms</text>
-  <text x="32" y="262" fill="#93A3BC" font-size="10">突击步枪 · 核心 15–60m · 缩短 14.2%</text>
+  <rect x="18" y="200" width="242" height="50" rx="11" fill="#111726" stroke="#22D3EE"/>
+  <text x="30" y="219" fill="#93A3BC" font-size="10" font-weight="700">#4</text>
+  <text x="48" y="219" fill="#ECF2FC" font-size="12" font-weight="700">KORD 6P67</text>
+  <rect x="122" y="208" width="32" height="15" rx="7" fill="#113242"/>
+  <text x="138" y="219" text-anchor="middle" fill="#22D3EE" font-size="9" font-weight="700">基准</text>
+  <text x="246" y="219" text-anchor="end" fill="#ECF2FC" font-size="12" font-weight="700">835 ms</text>
+  <text x="30" y="237" fill="#93A3BC" font-size="9.5">突击步枪 · 中近 · -19.0%</text>
 
-  <text x="24" y="297" fill="#93A3BC" font-size="10.5" font-weight="800">冲锋枪 / 卡宾枪</text>
-  <rect x="20" y="307" width="250" height="54" rx="12" fill="#111726" stroke="#243047"/>
-  <text x="32" y="328" fill="#ECF2FC" font-size="13" font-weight="700">SCW-10</text>
-  <text x="256" y="328" text-anchor="end" fill="#ECF2FC" font-size="13" font-weight="700">680 ms</text>
-  <text x="32" y="347" fill="#93A3BC" font-size="10">冲锋枪 · 近/中近 · 10m 内腰射更快</text>
+  <rect x="18" y="257" width="242" height="50" rx="11" fill="#111726" stroke="#243047"/>
+  <text x="30" y="276" fill="#93A3BC" font-size="10" font-weight="700">#6</text>
+  <text x="48" y="276" fill="#ECF2FC" font-size="12" font-weight="700">M433</text>
+  <text x="246" y="276" text-anchor="end" fill="#ECF2FC" font-size="12" font-weight="700">902 ms</text>
+  <text x="30" y="294" fill="#93A3BC" font-size="9.5">突击步枪 · 中近 · -7.7%</text>
 
-  <rect x="20" y="369" width="250" height="54" rx="12" fill="#111726" stroke="#243047"/>
-  <text x="32" y="390" fill="#ECF2FC" font-size="13" font-weight="700">M277</text>
-  <text x="256" y="390" text-anchor="end" fill="#ECF2FC" font-size="13" font-weight="700">829 ms</text>
-  <text x="32" y="409" fill="#93A3BC" font-size="10">卡宾枪 · 中远持续交战 · 76m 恒定 4 枪</text>
+  <text x="22" y="328" fill="#93A3BC" font-size="10" font-weight="800">冲锋枪 / 卡宾枪</text>
+  <rect x="18" y="336" width="242" height="50" rx="11" fill="#111726" stroke="#243047"/>
+  <text x="30" y="355" fill="#ECF2FC" font-size="12" font-weight="700">SCW-10</text>
+  <text x="246" y="355" text-anchor="end" fill="#ECF2FC" font-size="12" font-weight="700">680 ms</text>
+  <text x="30" y="373" fill="#93A3BC" font-size="9.5">冲锋枪 · 近/中近 · 10m 内腰射更快</text>
 
-  <!-- Feature Summary Box Bottom Left -->
-  <rect x="20" y="433" width="250" height="90" rx="12" fill="#111726" stroke="#243047"/>
-  <text x="32" y="454" fill="#60A5FA" font-size="11" font-weight="700">工作台交互与数据参考</text>
-  <text x="32" y="473" fill="#93A3BC" font-size="10">• 3D 卡片翻面：速览槽位配件与四维变化</text>
-  <text x="32" y="490" fill="#93A3BC" font-size="10">• 双枪同屏叠线对比与主副视角互换</text>
-  <text x="32" y="507" fill="#93A3BC" font-size="10">• 十字准星悬浮对比各距离毫秒差值</text>
+  <rect x="18" y="393" width="242" height="50" rx="11" fill="#111726" stroke="#243047"/>
+  <text x="30" y="412" fill="#ECF2FC" font-size="12" font-weight="700">M277</text>
+  <text x="246" y="412" text-anchor="end" fill="#ECF2FC" font-size="12" font-weight="700">829 ms</text>
+  <text x="30" y="430" fill="#93A3BC" font-size="9.5">卡宾枪 · 中远连战 · 76m 恒定 4 枪</text>
 
-  <!-- Right Main Detail: Interactive Chart + Flip / Compare Header -->
-  <rect x="286" y="72" width="654" height="202" rx="14" fill="#111726" stroke="#243047"/>
-  <text x="304" y="96" fill="#ECF2FC" font-size="15" font-weight="800">M433 · 各距离期望击杀耗时（eTTK）曲线</text>
-  <rect x="652" y="80" width="122" height="24" rx="7" fill="#113242" stroke="#22D3EE"/>
-  <text x="713" y="96" text-anchor="middle" fill="#22D3EE" font-size="10" font-weight="700">对比基准：KORD 6P67</text>
-  <rect x="782" y="80" width="142" height="24" rx="7" fill="#172746" stroke="#354666"/>
-  <text x="853" y="96" text-anchor="middle" fill="#60A5FA" font-size="10" font-weight="700">翻面看参数与速记卡</text>
+  <rect x="18" y="452" width="242" height="72" rx="11" fill="#111726" stroke="#243047"/>
+  <text x="30" y="472" fill="#60A5FA" font-size="10.5" font-weight="700">渐进式一屏 Bento 交互</text>
+  <text x="30" y="490" fill="#93A3BC" font-size="9.5">• 停留胶囊：180ms 浮出单件毫秒拆解</text>
+  <text x="30" y="507" fill="#93A3BC" font-size="9.5">• 卡片反转：等高切换参数/平替/弹匣表</text>
 
-  <!-- Advantage weight shading bars -->
-  <rect x="360" y="178" width="52" height="58" fill="#60A5FA" opacity="0.12"/>
-  <rect x="412" y="144" width="76" height="92" fill="#60A5FA" opacity="0.18"/>
-  <rect x="488" y="134" width="84" height="102" fill="#60A5FA" opacity="0.24"/>
-  <rect x="572" y="158" width="88" height="78" fill="#60A5FA" opacity="0.15"/>
-  <rect x="660" y="188" width="90" height="48" fill="#60A5FA" opacity="0.09"/>
+  <!-- Right Bento Row 1: Core Attachment Capsules Card (3D Flip) -->
+  <rect x="274" y="60" width="668" height="162" rx="14" fill="#111726" stroke="#243047"/>
+  <text x="290" y="84" fill="#ECF2FC" font-size="15" font-weight="800">TR-7</text>
+  <rect x="336" y="69" width="96" height="20" rx="10" fill="#172746"/>
+  <text x="384" y="83" text-anchor="middle" fill="#60A5FA" font-size="9.5" font-weight="700">优：中近 · 10–60m</text>
+  <rect x="438" y="69" width="110" height="20" rx="10" fill="#0F2922"/>
+  <text x="493" y="83" text-anchor="middle" fill="#34D399" font-size="9.5" font-weight="700">744 ms · 缩短 12.6%</text>
 
-  <!-- Grid & Curves -->
-  <line x1="340" y1="126" x2="916" y2="126" stroke="#243047"/>
-  <line x1="340" y1="181" x2="916" y2="181" stroke="#243047"/>
-  <line x1="340" y1="236" x2="916" y2="236" stroke="#243047"/>
-  <text x="332" y="130" text-anchor="end" fill="#93A3BC" font-size="10">2400</text>
-  <text x="332" y="185" text-anchor="end" fill="#93A3BC" font-size="10">1200</text>
-  <text x="332" y="239" text-anchor="end" fill="#93A3BC" font-size="10">0</text>
+  <rect x="688" y="67" width="84" height="23" rx="7" fill="#172033" stroke="#243047"/>
+  <text x="730" y="82" text-anchor="middle" fill="#ECF2FC" font-size="9.5" font-weight="700">同射程对比</text>
+  <rect x="778" y="67" width="66" height="23" rx="7" fill="#172746" stroke="#364869"/>
+  <text x="811" y="82" text-anchor="middle" fill="#60A5FA" font-size="9.5" font-weight="700">参数面</text>
+  <rect x="850" y="67" width="76" height="23" rx="7" fill="#172033" stroke="#243047"/>
+  <text x="888" y="82" text-anchor="middle" fill="#ECF2FC" font-size="9.5" font-weight="700">复制配装</text>
 
-  <polygon points="345,222 420,217 505,208 595,197 695,178 795,150 905,126 905,236 345,236" fill="url(#areaG)"/>
-  <polyline points="345,220 420,212 505,200 595,186 695,162 795,130 905,116" fill="none" stroke="#64748B" stroke-width="1.8" stroke-dasharray="5 4"/>
-  <polyline points="345,223 420,216 505,205 595,191 695,169 795,141 905,120" fill="none" stroke="#22D3EE" stroke-width="2.1" stroke-dasharray="7 4"/>
-  <polyline points="345,222 420,217 505,208 595,197 695,178 795,150 905,126" fill="none" stroke="#60A5FA" stroke-width="2.7"/>
-  <line x1="595" y1="120" x2="595" y2="236" stroke="#ECF2FC" stroke-width="1" stroke-dasharray="3 3" opacity="0.45"/>
-  <circle cx="595" cy="197" r="4.5" fill="#60A5FA"/>
+  <!-- 6 Attachment Capsules (3x2) -->
+  <rect x="290" y="98" width="206" height="40" rx="9" fill="#172033" stroke="#243047"/>
+  <text x="300" y="113" fill="#93A3BC" font-size="9">枪口 · 10点</text>
+  <text x="300" y="129" fill="#ECF2FC" font-size="11" font-weight="700">双孔制退器</text>
+  <text x="486" y="122" text-anchor="end" fill="#93A3BC" font-size="9.5" font-weight="700">原厂保留</text>
 
-  <text x="345" y="254" text-anchor="middle" fill="#93A3BC" font-size="10">3m</text>
-  <text x="435" y="254" text-anchor="middle" fill="#93A3BC" font-size="10">10m</text>
-  <text x="530" y="254" text-anchor="middle" fill="#93A3BC" font-size="10">20m</text>
-  <text x="595" y="254" text-anchor="middle" fill="#ECF2FC" font-size="10" font-weight="700">30m</text>
-  <text x="720" y="254" text-anchor="middle" fill="#93A3BC" font-size="10">50m</text>
-  <text x="820" y="254" text-anchor="middle" fill="#93A3BC" font-size="10">75m</text>
-  <text x="905" y="254" text-anchor="middle" fill="#93A3BC" font-size="10">150m</text>
+  <rect x="505" y="98" width="206" height="40" rx="9" fill="#1A2945" stroke="#60A5FA"/>
+  <text x="515" y="113" fill="#93A3BC" font-size="9">下挂 · 35点</text>
+  <text x="515" y="129" fill="#ECF2FC" font-size="11" font-weight="700">防滑宽型握把</text>
+  <text x="701" y="118" text-anchor="end" fill="#34D399" font-size="10" font-weight="700">1.7 ms/点</text>
+  <text x="701" y="131" text-anchor="end" fill="#93A3BC" font-size="8.5">稳·通用</text>
 
-  <!-- Right Bottom Split: Recommended Build & Magazine Trade-off -->
-  <rect x="286" y="284" width="336" height="239" rx="14" fill="#111726" stroke="#243047"/>
-  <text x="302" y="308" fill="#ECF2FC" font-size="13" font-weight="800">推荐配件组合与单件收益</text>
-  <rect x="458" y="293" width="148" height="22" rx="7" fill="#172033"/>
-  <text x="532" y="308" text-anchor="middle" fill="#60A5FA" font-size="10" font-weight="700">优势距离 / 近战 / 中距 / 远距</text>
+  <rect x="720" y="98" width="206" height="40" rx="9" fill="#172033" stroke="#243047"/>
+  <text x="730" y="113" fill="#93A3BC" font-size="9">上导轨 · 10点</text>
+  <text x="730" y="129" fill="#ECF2FC" font-size="11" font-weight="700">5 毫瓦绿色</text>
+  <text x="916" y="118" text-anchor="end" fill="#34D399" font-size="10" font-weight="700">2.1 ms/点</text>
+  <text x="916" y="131" text-anchor="end" fill="#93A3BC" font-size="8.5">稳·通用</text>
 
-  <text x="302" y="331" fill="#93A3BC" font-size="10">槽位 / 推荐配件</text>
-  <text x="512" y="331" text-anchor="end" fill="#93A3BC" font-size="10">ms/点</text>
-  <text x="602" y="331" text-anchor="end" fill="#93A3BC" font-size="10">适用性</text>
-  <line x1="302" y1="338" x2="606" y2="338" stroke="#243047"/>
+  <rect x="290" y="145" width="206" height="40" rx="9" fill="#172033" stroke="#243047"/>
+  <text x="300" y="160" fill="#93A3BC" font-size="9">弹匣 · 20点</text>
+  <text x="300" y="176" fill="#ECF2FC" font-size="11" font-weight="700">25 发弹匣</text>
+  <text x="486" y="168" text-anchor="end" fill="#34D399" font-size="10" font-weight="700">1.2 ms/点</text>
 
-  <text x="302" y="358" fill="#ECF2FC" font-size="11">下挂 · 矮型宽型握把 (45点)</text>
-  <text x="512" y="358" text-anchor="end" fill="#34D399" font-size="11" font-weight="700">1.1</text>
-  <text x="602" y="358" text-anchor="end" fill="#34D399" font-size="10" font-weight="700">稳 · 通用</text>
+  <rect x="505" y="145" width="206" height="40" rx="9" fill="#172033" stroke="#243047"/>
+  <text x="515" y="160" fill="#93A3BC" font-size="9">枪管 · 10点</text>
+  <text x="515" y="176" fill="#ECF2FC" font-size="11" font-weight="700">17 英寸原厂型</text>
+  <text x="701" y="168" text-anchor="end" fill="#93A3BC" font-size="9.5" font-weight="700">原厂保留</text>
 
-  <text x="302" y="384" fill="#ECF2FC" font-size="11">弹匣 · 36 发弹匣 (15点)</text>
-  <text x="512" y="384" text-anchor="end" fill="#34D399" font-size="11" font-weight="700">2.4</text>
-  <text x="602" y="384" text-anchor="end" fill="#34D399" font-size="10" font-weight="700">稳 · 通用</text>
+  <rect x="720" y="145" width="206" height="40" rx="9" fill="#172033" stroke="#243047"/>
+  <text x="730" y="160" fill="#93A3BC" font-size="9">弹药 · 5点</text>
+  <text x="730" y="176" fill="#ECF2FC" font-size="11" font-weight="700">全金属被甲</text>
+  <text x="916" y="168" text-anchor="end" fill="#93A3BC" font-size="9.5" font-weight="700">原厂保留</text>
 
-  <text x="302" y="410" fill="#ECF2FC" font-size="11">上导轨 · 5 毫瓦绿色 (10点)</text>
-  <text x="512" y="410" text-anchor="end" fill="#34D399" font-size="11" font-weight="700">2.5</text>
-  <text x="602" y="410" text-anchor="end" fill="#FBBF24" font-size="10" font-weight="700">随手感微调</text>
+  <text x="290" y="207" fill="#93A3BC" font-size="9.5">停留任意配件胶囊查看单件缩短毫秒与平替说明 · 占用 90/90 点</text>
+  <text x="926" y="207" text-anchor="end" fill="#60A5FA" font-size="9.5" font-weight="700">展开完整明细抽屉 →</text>
 
-  <text x="302" y="436" fill="#ECF2FC" font-size="11">枪口 · 双孔制退器 (10点)</text>
-  <text x="512" y="436" text-anchor="end" fill="#34D399" font-size="11" font-weight="700">同点平替</text>
-  <text x="602" y="436" text-anchor="end" fill="#34D399" font-size="10" font-weight="700">稳 · 通用</text>
+  <!-- Right Bento Row 2: Adaptive-Scale Interactive eTTK Curve -->
+  <rect x="274" y="232" width="668" height="148" rx="14" fill="#111726" stroke="#243047"/>
+  <text x="290" y="253" fill="#ECF2FC" font-size="12.5" font-weight="800">各距离击杀耗时曲线</text>
+  <text x="412" y="253" fill="#93A3BC" font-size="10">停留节点看差值</text>
+  <text x="924" y="253" text-anchor="end" fill="#93A3BC" font-size="9.5">蓝实线:推荐 · 灰虚线:原厂 · 青虚线:对比基准 · 黄点线:同类中位</text>
 
-  <rect x="302" y="454" width="304" height="54" rx="9" fill="#0F2922" stroke="#1E4D3B"/>
-  <text x="314" y="473" fill="#34D399" font-size="11" font-weight="700">过渡参考：优先替换同点数枪口制退器</text>
-  <text x="314" y="493" fill="#93A3BC" font-size="10">#1 双孔制退器 (+0点) → #2 36发弹匣 → #3 宽型握把</text>
+  <rect x="355" y="308" width="65" height="44" fill="#60A5FA" opacity="0.13"/>
+  <rect x="420" y="280" width="95" height="72" fill="#60A5FA" opacity="0.22"/>
+  <rect x="515" y="288" width="95" height="64" fill="#60A5FA" opacity="0.18"/>
+  <rect x="610" y="314" width="95" height="38" fill="#60A5FA" opacity="0.10"/>
 
-  <!-- Magazine Trade-off Card -->
-  <rect x="634" y="284" width="306" height="239" rx="14" fill="#111726" stroke="#243047"/>
-  <text x="650" y="308" fill="#ECF2FC" font-size="13" font-weight="800">弹匣容量与距离取舍对比</text>
-  <text x="650" y="331" fill="#93A3BC" font-size="10">弹匣选项</text>
-  <text x="772" y="331" text-anchor="end" fill="#93A3BC" font-size="10">近距</text>
-  <text x="822" y="331" text-anchor="end" fill="#93A3BC" font-size="10">中距</text>
-  <text x="874" y="331" text-anchor="end" fill="#93A3BC" font-size="10">远距</text>
-  <text x="926" y="331" text-anchor="end" fill="#93A3BC" font-size="10">标签</text>
-  <line x1="650" y1="338" x2="926" y2="338" stroke="#243047"/>
+  <line x1="330" y1="274" x2="922" y2="274" stroke="#243047"/>
+  <line x1="330" y1="313" x2="922" y2="313" stroke="#243047"/>
+  <line x1="330" y1="352" x2="922" y2="352" stroke="#243047"/>
+  <text x="322" y="278" text-anchor="end" fill="#93A3BC" font-size="9.5">1400</text>
+  <text x="322" y="317" text-anchor="end" fill="#93A3BC" font-size="9.5">700</text>
+  <text x="322" y="355" text-anchor="end" fill="#93A3BC" font-size="9.5">0</text>
 
-  <text x="650" y="360" fill="#ECF2FC" font-size="11">20 发弹匣</text>
-  <text x="772" y="360" text-anchor="end" fill="#34D399" font-size="11" font-weight="700">278</text>
-  <text x="822" y="360" text-anchor="end" fill="#ECF2FC" font-size="11">816</text>
-  <text x="874" y="360" text-anchor="end" fill="#93A3BC" font-size="11">1957</text>
-  <text x="926" y="360" text-anchor="end" fill="#93A3BC" font-size="10">近战快</text>
+  <polygon points="335,338 425,330 520,316 615,298 725,279 830,274 918,274 918,352 335,352" fill="url(#areaG)"/>
+  <polyline points="335,334 425,323 520,305 615,284 725,274 830,274 918,274" fill="none" stroke="#64748B" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <polyline points="335,337 425,327 520,312 615,293 725,276 830,274 918,274" fill="none" stroke="#22D3EE" stroke-width="2" stroke-dasharray="7 4"/>
+  <polyline points="335,338 425,330 520,316 615,298 725,279 830,274 918,274" fill="none" stroke="#60A5FA" stroke-width="2.6"/>
+  <circle cx="520" cy="316" r="4" fill="#60A5FA"/>
 
-  <text x="650" y="387" fill="#ECF2FC" font-size="11">30 发弹匣</text>
-  <text x="772" y="387" text-anchor="end" fill="#ECF2FC" font-size="11">287</text>
-  <text x="822" y="387" text-anchor="end" fill="#ECF2FC" font-size="11">829</text>
-  <text x="874" y="387" text-anchor="end" fill="#ECF2FC" font-size="11">1626</text>
-  <text x="926" y="387" text-anchor="end" fill="#93A3BC" font-size="10">原厂</text>
+  <text x="335" y="368" text-anchor="middle" fill="#93A3BC" font-size="9.5">3m</text>
+  <text x="425" y="368" text-anchor="middle" fill="#93A3BC" font-size="9.5">10m</text>
+  <text x="520" y="368" text-anchor="middle" fill="#ECF2FC" font-size="9.5" font-weight="700">20m</text>
+  <text x="615" y="368" text-anchor="middle" fill="#93A3BC" font-size="9.5">30m</text>
+  <text x="725" y="368" text-anchor="middle" fill="#93A3BC" font-size="9.5">50m</text>
+  <text x="830" y="368" text-anchor="middle" fill="#93A3BC" font-size="9.5">75m</text>
+  <text x="918" y="368" text-anchor="middle" fill="#93A3BC" font-size="9.5">150m</text>
 
-  <rect x="644" y="400" width="286" height="26" rx="7" fill="#172746"/>
-  <text x="650" y="417" fill="#ECF2FC" font-size="11" font-weight="700">36 发弹匣</text>
-  <text x="772" y="417" text-anchor="end" fill="#ECF2FC" font-size="11">295</text>
-  <text x="822" y="417" text-anchor="end" fill="#34D399" font-size="11" font-weight="700">822</text>
-  <text x="874" y="417" text-anchor="end" fill="#34D399" font-size="11" font-weight="700">1574</text>
-  <text x="926" y="417" text-anchor="end" fill="#60A5FA" font-size="10" font-weight="700">推荐</text>
+  <!-- Right Bento Row 3: Two Symmetric Flip Decision Cards -->
+  <rect x="274" y="390" width="328" height="134" rx="14" fill="#111726" stroke="#243047"/>
+  <text x="290" y="412" fill="#ECF2FC" font-size="12" font-weight="800">优先解锁过渡 · 前 3 步</text>
+  <rect x="510" y="397" width="78" height="21" rx="6" fill="#172746"/>
+  <text x="549" y="411" text-anchor="middle" fill="#60A5FA" font-size="9.5" font-weight="700">平替与提醒</text>
 
-  <text x="650" y="446" fill="#93A3BC" font-size="11">40 发弹匣</text>
-  <text x="772" y="446" text-anchor="end" fill="#93A3BC" font-size="11">295</text>
-  <text x="822" y="446" text-anchor="end" fill="#93A3BC" font-size="11">818</text>
-  <text x="874" y="446" text-anchor="end" fill="#93A3BC" font-size="11">1563</text>
-  <text x="926" y="446" text-anchor="end" fill="#FBBF24" font-size="10">超余点</text>
+  <rect x="290" y="424" width="298" height="26" rx="7" fill="#172033"/>
+  <text x="300" y="441" fill="#ECF2FC" font-size="10.5">1  上导轨 → 5 毫瓦绿色</text>
+  <text x="578" y="441" text-anchor="end" fill="#34D399" font-size="10" font-weight="700">-26ms (2.6 ms/点)</text>
 
-  <text x="650" y="478" fill="#93A3BC" font-size="10">中远距离按持续交战估算，单匣应对多人时</text>
-  <text x="650" y="495" fill="#93A3BC" font-size="10">扩容弹匣更占优；紧凑室内图可换小弹匣。</text>
+  <rect x="290" y="455" width="298" height="26" rx="7" fill="#172033"/>
+  <text x="300" y="472" fill="#ECF2FC" font-size="10.5">2  下挂 → 防滑宽型握把</text>
+  <text x="578" y="472" text-anchor="end" fill="#34D399" font-size="10" font-weight="700">-58ms (1.7 ms/点)</text>
+
+  <rect x="290" y="486" width="298" height="26" rx="7" fill="#172033"/>
+  <text x="300" y="503" fill="#ECF2FC" font-size="10.5">3  弹匣 → 25 发弹匣</text>
+  <text x="578" y="503" text-anchor="end" fill="#34D399" font-size="10" font-weight="700">-23ms (1.2 ms/点)</text>
+
+  <rect x="614" y="390" width="328" height="134" rx="14" fill="#111726" stroke="#243047"/>
+  <text x="630" y="412" fill="#ECF2FC" font-size="12" font-weight="800">弹匣选型结论 · 二选一</text>
+  <rect x="850" y="397" width="78" height="21" rx="6" fill="#172746"/>
+  <text x="889" y="411" text-anchor="middle" fill="#60A5FA" font-size="9.5" font-weight="700">各距离小表</text>
+
+  <rect x="630" y="427" width="296" height="40" rx="8" fill="#172033"/>
+  <rect x="630" y="427" width="3" height="40" rx="1.5" fill="#60A5FA"/>
+  <text x="642" y="442" fill="#93A3BC" font-size="9">优势射程 / 持续交战推荐</text>
+  <text x="642" y="458" fill="#ECF2FC" font-size="11" font-weight="700">25 发弹匣（多目标分摊换弹最优）</text>
+  <text x="916" y="451" text-anchor="end" fill="#60A5FA" font-size="9.5" font-weight="700">开镜 0.20s</text>
+
+  <rect x="630" y="474" width="296" height="40" rx="8" fill="#172033"/>
+  <rect x="630" y="474" width="3" height="40" rx="1.5" fill="#34D399"/>
+  <text x="642" y="489" fill="#93A3BC" font-size="9">0–15m 室内冲点优选</text>
+  <text x="642" y="505" fill="#ECF2FC" font-size="11" font-weight="700">20 发原厂弹匣（近距开镜轻快）</text>
+  <text x="916" y="498" text-anchor="end" fill="#34D399" font-size="9.5" font-weight="700">近 243 ms</text>
 </svg>

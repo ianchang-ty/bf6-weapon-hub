@@ -85,21 +85,22 @@ html[data-theme="light"] .theme-ic{transform:rotate(180deg)}
 
 /* ---------- Compact Frosted Header ---------- */
 header.top{
-  padding:11px clamp(14px,2.6vw,30px);
-  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  padding:8px clamp(12px,2vw,26px);
+  display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;
   border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent);
-  background:color-mix(in srgb,var(--bg) 82%,transparent);
+  background:color-mix(in srgb,var(--bg) 84%,transparent);
   backdrop-filter:saturate(1.5) blur(14px);-webkit-backdrop-filter:saturate(1.5) blur(14px);
 }
-.brand-wrap{display:flex;align-items:center;gap:10px}
+.brand-wrap{display:flex;align-items:center;gap:9px;min-width:0}
 .brand-mark{
-  width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex-shrink:0;
+  width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex-shrink:0;
   background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--cmp)));
-  color:#fff;font-weight:800;font-size:.86rem;box-shadow:0 5px 14px -3px var(--accent-glow);
+  color:#fff;font-weight:800;font-size:.8rem;box-shadow:0 4px 12px -3px var(--accent-glow);
 }
-header.top h1{margin:0;font-size:clamp(1.06rem,1.7vw,1.25rem);font-weight:800;letter-spacing:-.01em}
-header.top .sub{color:var(--muted);font-size:.77rem}
-.top-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+header.top h1{margin:0;font-size:clamp(1rem,1.45vw,1.16rem);font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+header.top .sub{color:var(--muted);font-size:.73rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1180px){header.top .sub{display:none}}
+.top-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 
 /* ---------- Buttons, Tabs & Pills ---------- */
 .tabs{
@@ -137,18 +138,18 @@ header.top .sub{color:var(--muted);font-size:.77rem}
 .toolbar{
   position:sticky;top:0;z-index:15;
   backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);
-  background:color-mix(in srgb,var(--bg) 85%,transparent);
+  background:color-mix(in srgb,var(--bg) 86%,transparent);
   border-bottom:1px solid var(--line);
-  padding:8px clamp(14px,2.6vw,30px);
-  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  padding:6px clamp(12px,2vw,26px);
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;
 }
 .seg{
   display:inline-flex;flex-wrap:wrap;background:var(--panel-2);border:1px solid var(--line);
-  border-radius:10px;padding:2.5px;gap:2px;
+  border-radius:9px;padding:2px;gap:1.5px;
 }
 .seg button{
-  border:0;background:transparent;color:var(--muted);font:inherit;font-size:.79rem;font-weight:650;
-  padding:4px 9px;border-radius:7px;cursor:pointer;transition:all .18s var(--ease);
+  border:0;background:transparent;color:var(--muted);font:inherit;font-size:.76rem;font-weight:650;
+  padding:3.5px 8px;border-radius:6.5px;cursor:pointer;transition:all .18s var(--ease);white-space:nowrap;
 }
 .seg button:hover{color:var(--text)}
 .seg button[aria-pressed="true"]{
@@ -156,14 +157,14 @@ header.top .sub{color:var(--muted);font-size:.77rem}
   box-shadow:0 2px 8px -2px var(--accent-glow);
 }
 .toolbar select{
-  font:inherit;font-size:.81rem;font-weight:650;color:var(--text);
-  background:var(--panel);border:1px solid var(--line);border-radius:9px;
-  padding:5px 9px;cursor:pointer;box-shadow:var(--shadow-sm);
+  font:inherit;font-size:.77rem;font-weight:650;color:var(--text);
+  background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  padding:4px 7px;cursor:pointer;box-shadow:var(--shadow-sm);
 }
-.search-box{position:relative;display:flex;align-items:center;flex:1 1 175px;max-width:240px}
+.search-box{position:relative;display:flex;align-items:center;flex:1 1 135px;max-width:210px}
 .search-box input{
-  width:100%;font:inherit;font-size:.81rem;color:var(--text);background:var(--panel);
-  border:1px solid var(--line);border-radius:9px;padding:5px 30px 5px 10px;
+  width:100%;font:inherit;font-size:.78rem;color:var(--text);background:var(--panel);
+  border:1px solid var(--line);border-radius:8px;padding:4px 26px 4px 9px;
   box-shadow:var(--shadow-sm);transition:border-color .18s,box-shadow .18s;
 }
 .search-box input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none}
@@ -204,8 +205,8 @@ button[data-pop-t],a[data-pop-t],.att-pill[data-pop-t],.jump-pill[data-pop-t]{cu
 
 /* ---------- Single-Screen Two-Pane Workspace ---------- */
 main.workspace{
-  display:grid;grid-template-columns:minmax(255px,310px) minmax(0,1fr);
-  gap:16px;padding:12px clamp(14px,2.6vw,30px) 24px;align-items:start;
+  display:grid;grid-template-columns:minmax(235px,285px) minmax(0,1fr);
+  gap:13px;padding:10px clamp(12px,2vw,26px) 18px;align-items:start;
 }
 @media (max-width:920px){
   main.workspace{grid-template-columns:minmax(0,1fr)}
@@ -255,20 +256,21 @@ main.workspace{
 .empty{color:var(--muted);padding:24px;text-align:center;background:var(--panel);border-radius:var(--radius);border:1px dashed var(--line)}
 
 /* ---------- Right Bento Dashboard (Fits 1 Screen!) ---------- */
-.detail{display:flex;flex-direction:column;gap:12px;min-width:0}
-.bento-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.detail{display:flex;flex-direction:column;gap:10px;min-width:0}
+.bento-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (max-width:760px){.bento-pair{grid-template-columns:minmax(0,1fr)}}
 
 .card{
   background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-  box-shadow:var(--shadow);padding:14px 16px;min-width:0;
+  box-shadow:var(--shadow);padding:11px 14px;min-width:0;
   animation:rise .26s var(--ease);
 }
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-.card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-.card h2{margin:0;font-size:1.22rem;font-weight:850;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.card h3{margin:0;font-size:.93rem;font-weight:780;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.card h3 small{color:var(--muted);font-weight:500;font-size:.76rem}
+.card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;margin-bottom:8px}
+.card-head-nowrap{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.card h2{margin:0;font-size:1.14rem;font-weight:850;letter-spacing:-.01em;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.card h3{margin:0;font-size:.89rem;font-weight:780;display:flex;align-items:center;gap:6px;min-width:0}
+.card h3 small{color:var(--muted);font-weight:500;font-size:.73rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- Symmetric, Zero-Overlap 3D Flip Cards ---------- */
 .flip-scene{perspective:1400px;animation:rise .26s var(--ease)}
@@ -314,12 +316,13 @@ main.workspace{
 
 /* ---------- Hero Attachment Capsules (Hover Dwell Targets) ---------- */
 .att-grid{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:8px;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
 }
+@media (max-width:680px){.att-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .att-pill{
-  position:relative;padding:8px 11px;border-radius:11px;
+  position:relative;padding:6.5px 10px;border-radius:10px;
   background:var(--panel-2);border:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
   transition:border-color .18s var(--ease),transform .18s var(--ease),background .18s var(--ease),box-shadow .18s var(--ease);
 }
 .att-pill:hover{
@@ -333,9 +336,9 @@ main.workspace{
 .att-pill .att-yield small{display:block;font-size:.68rem;color:var(--muted)}
 
 .card-foot-bar{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
-  margin-top:10px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);
-  font-size:.76rem;color:var(--muted);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:8px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);
+  font-size:.74rem;color:var(--muted);
 }
 .drawer-link{
   appearance:none;border:0;background:transparent;color:var(--accent);
@@ -1245,14 +1248,18 @@ function renderList(L) {
   });
 }
 
-/* ---------- Compact SVG Curve with Floating Hover Popover ---------- */
+/* ---------- Compact SVG Curve with Adaptive Combat-Range Y-Axis ---------- */
 function chart(w, cmpW) {
-  const W = 760, H = 196, pl = 44, pr = 14, pt = 10, pb = 26;
+  const W = 760, H = 166, pl = 42, pr = 14, pt = 8, pb = 23;
   const ds = M.d, cap = 3000;
   const x = d => pl + (W - pl - pr) * Math.log(d / ds[0]) / Math.log(ds[ds.length - 1] / ds[0]);
   const ref = D.ref[w.c] || [];
   const cmpCurve = (cmpW && cmpW.k !== w.k) ? cmpW.c1 : [];
-  const ymax = Math.min(cap, Math.max(...w.c0, ...w.c1, ...ref, ...cmpCurve) * 1.06);
+  // Scale Y-axis around meaningful combat distances (weight >= 1.5% or <= 75m) so 150m 3000ms caps don't flatten 3-60m curves
+  const coreIdx = ds.map((d, i) => (w.wt[i] >= 0.015 || d <= 60) ? i : -1).filter(i => i >= 0);
+  const coreVals = coreIdx.flatMap(i => [w.c0[i], w.c1[i], ref[i] || 0, cmpCurve[i] || 0]).filter(v => v > 0 && v < cap);
+  const rawMax = coreVals.length ? Math.max(...coreVals) * 1.25 : Math.max(...w.c0, ...w.c1);
+  const ymax = Math.min(cap, Math.max(400, Math.ceil(rawMax / 200) * 200));
   const y = v => pt + (H - pt - pb) * (1 - Math.min(v, ymax) / Math.max(1, ymax));
   const path = c => c.map((v, i) => `${i ? 'L' : 'M'}${x(ds[i]).toFixed(1)},${y(v).toFixed(1)}`).join('');
   const areaPath = `${path(w.c1)} L${x(ds[ds.length - 1]).toFixed(1)},${(H - pb).toFixed(1)} L${x(ds[0]).toFixed(1)},${(H - pb).toFixed(1)} Z`;
@@ -1275,8 +1282,9 @@ function chart(w, cmpW) {
     }
     return `<rect class="hit-col" data-idx="${i}" data-pop-t="距离 ${d} m 期望耗时" data-pop-m="权重 ${(w.wt[i] * 100).toFixed(1)}%" data-pop-b="${esc(lines.join('\n'))}" x="${x0.toFixed(1)}" y="${pt}" width="${(x1 - x0).toFixed(1)}" height="${H - pt - pb}"/>`;
   }).join('');
+  const clipped = Math.max(...w.c0, ...w.c1) > ymax;
   const ticks = [0, .5, 1].map(f => Math.round(ymax * f / 100) * 100);
-  const grid = ticks.map(t => `<line x1="${pl}" x2="${W - pr}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/><text x="${pl - 5}" y="${(y(t) + 3.5).toFixed(1)}" text-anchor="end">${t}</text>`).join('');
+  const grid = ticks.map((t, ti) => `<line x1="${pl}" x2="${W - pr}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/><text x="${pl - 5}" y="${(y(t) + 3.5).toFixed(1)}" text-anchor="end">${ti === 2 && clipped ? t + '+' : t}</text>`).join('');
   const xt = ds.filter(d => [3, 10, 20, 30, 50, 75, 110, 150].includes(d)).map(d => `<text x="${x(d).toFixed(1)}" y="${H - 7}" text-anchor="middle">${d}m</text>`).join('');
   const dots = w.c1.map((v, i) => `<circle class="dot" data-di="${i}" cx="${x(ds[i]).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.9"/>`).join('');
 
@@ -1428,7 +1436,9 @@ function renderDetail(w) {
     const stabTxt = it[3] ? '原厂自带实用件，无需额外花费预算拆换' : (it[4] ? '三档压枪（35% / 60% / 85%）假设下均稳居最优' : '中等压枪推荐，可根据个人控枪手感微调');
     const popLines = [
       `槽位与点数：${it[0]} · 占用 ${fmt(it[2])} 点`,
-      c ? `单件收益：拆回原厂会变慢 ${fmt(c[0])} ms${c[1] != null ? `（单点效率 ${fmt(c[1], 1)} ms/点）` : '（同点数平替）'}` : `预设配件：针对${role ? role[0] : '优势射程'}优化入选`,
+      it[3]
+        ? '原厂默认配件：不占用新增改装预算，综合表现已优于或持平同价位替换件'
+        : (c ? `单件收益：拆回原厂会变慢 ${fmt(c[0])} ms${c[1] != null ? `（单点效率 ${fmt(c[1], 1)} ms/点）` : '（同点数平替）'}` : `距离预设配件：针对${role ? role[0] : '优势射程'}优化入选`),
       `适用性：${stabTxt}`,
     ];
     if (freeSame && freeSame[1] !== it[1]) popLines.push(`同槽位 0 成本备选：${freeSame[1]}（${fmt(freeSame[3])} ms）`);
@@ -1578,18 +1588,18 @@ function renderDetail(w) {
     <div class="flip-scene">
       <div class="flip-card ${st.upgFlip ? 'is-flipped' : ''}" id="upgFlipCard">
         <section class="card flip-face flip-front">
-          <div class="card-head">
-            <h3>优先解锁过渡 <small>前 3 步核心提升</small></h3>
+          <div class="card-head-nowrap">
+            <h3>优先解锁过渡 <small>前 3 步</small></h3>
             <button type="button" class="flip-btn" data-card-flip="upg">${IC_FLIP} 平替与提醒</button>
           </div>
           <ol class="step-mini-list">${top3Path}</ol>
           <div class="card-foot-bar">
-            <span>按单点缩短毫秒数排序，解锁哪项先装哪项</span>
-            ${w.path.length > 3 ? `<button type="button" class="drawer-link" data-open-wdrawer>全部 ${w.path.length} 步 →</button>` : '<span>已展示全部步骤</span>'}
+            <span>按单点收益排序</span>
+            ${w.path.length > 3 ? `<button type="button" class="drawer-link" data-open-wdrawer>全部 ${w.path.length} 步 →</button>` : '<span>已含全部步骤</span>'}
           </div>
         </section>
         <section class="card flip-face flip-back">
-          <div class="card-head">
+          <div class="card-head-nowrap">
             <h3>同点平替与高代价提醒</h3>
             <button type="button" class="flip-btn ghost" data-card-flip="upg">${IC_FLIP} 返回过渡</button>
           </div>
@@ -1597,7 +1607,7 @@ function renderDetail(w) {
             <div><span class="swap-row-lbl">0 点净成本提速（优先免费换）</span><div class="chips">${freeChips}</div></div>
             <div><span class="swap-row-lbl">高代价功能件（加点但耗时增加）</span><div class="chips">${badChips}</div></div>
           </div>
-          <div class="card-foot-bar"><span>停留标签查看具体槽位与毫秒变化</span></div>
+          <div class="card-foot-bar"><span>停留标签查看具体毫秒变化</span></div>
         </section>
       </div>
     </div>
@@ -1605,18 +1615,18 @@ function renderDetail(w) {
     <div class="flip-scene">
       <div class="flip-card ${st.magFlip ? 'is-flipped' : ''}" id="magFlipCard">
         <section class="card flip-face flip-front">
-          <div class="card-head">
-            <h3>弹匣选型结论 <small>按地图节奏二选一</small></h3>
+          <div class="card-head-nowrap">
+            <h3>弹匣选型结论 <small>按节奏二选一</small></h3>
             ${w.mg.length > 1 ? `<button type="button" class="flip-btn" data-card-flip="mag">${IC_FLIP} 各距离小表</button>` : ''}
           </div>
           ${magFrontHtml}
           <div class="card-foot-bar">
-            <span>中远距计入多目标分摊换弹；室内冲点优先生存开镜</span>
+            <span>中远分摊换弹 · 近战优先开镜</span>
           </div>
         </section>
         <section class="card flip-face flip-back">
-          <div class="card-head">
-            <h3>各弹匣距离段耗时 (ms) <small>绿字最快</small></h3>
+          <div class="card-head-nowrap">
+            <h3>弹匣距离段耗时 (ms) <small>绿字最快</small></h3>
             <button type="button" class="flip-btn ghost" data-card-flip="mag">${IC_FLIP} 返回结论</button>
           </div>
           <div class="scroll"><table class="mini-tbl"><thead><tr><th>弹匣</th>${bands.map(b => `<th class="r">${esc(b)}</th>`).join('')}</tr></thead><tbody>${magMiniRows}</tbody></table></div>

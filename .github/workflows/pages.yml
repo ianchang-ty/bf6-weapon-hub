@@ -14,10 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -43,6 +40,7 @@ jobs:
           LATEST_HALL=$(ls -1 docs/reports/bf6/*/hall.html | sort | tail -n 1)
           echo "Publishing Yield Hall from: ${LATEST_HALL}"
           cp "$LATEST_HALL" _site/hall.html
+          ls -la _site
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
@@ -52,6 +50,16 @@ jobs:
         with:
           path: "./_site"
 
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
